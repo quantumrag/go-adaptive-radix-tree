@@ -1,0 +1,2929 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>v2: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/plar/go-adaptive-radix-tree/v2/api.go (100.0%)</option>
+				
+				<option value="file1">github.com/plar/go-adaptive-radix-tree/v2/factory.go (100.0%)</option>
+				
+				<option value="file2">github.com/plar/go-adaptive-radix-tree/v2/node.go (100.0%)</option>
+				
+				<option value="file3">github.com/plar/go-adaptive-radix-tree/v2/node_16.go (96.3%)</option>
+				
+				<option value="file4">github.com/plar/go-adaptive-radix-tree/v2/node_256.go (93.8%)</option>
+				
+				<option value="file5">github.com/plar/go-adaptive-radix-tree/v2/node_4.go (98.8%)</option>
+				
+				<option value="file6">github.com/plar/go-adaptive-radix-tree/v2/node_48.go (97.3%)</option>
+				
+				<option value="file7">github.com/plar/go-adaptive-radix-tree/v2/node_leaf.go (100.0%)</option>
+				
+				<option value="file8">github.com/plar/go-adaptive-radix-tree/v2/node_ref.go (93.6%)</option>
+				
+				<option value="file9">github.com/plar/go-adaptive-radix-tree/v2/tree.go (98.0%)</option>
+				
+				<option value="file10">github.com/plar/go-adaptive-radix-tree/v2/tree_delete.go (96.2%)</option>
+				
+				<option value="file11">github.com/plar/go-adaptive-radix-tree/v2/tree_dump.go (83.4%)</option>
+				
+				<option value="file12">github.com/plar/go-adaptive-radix-tree/v2/tree_insert.go (100.0%)</option>
+				
+				<option value="file13">github.com/plar/go-adaptive-radix-tree/v2/tree_iterator.go (98.4%)</option>
+				
+				<option value="file14">github.com/plar/go-adaptive-radix-tree/v2/tree_traversal.go (98.9%)</option>
+				
+				<option value="file15">github.com/plar/go-adaptive-radix-tree/v2/utils.go (87.9%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package art
+
+import "errors"
+
+// Node types.
+const (
+        Leaf    Kind = 0
+        Node4   Kind = 1
+        Node16  Kind = 2
+        Node48  Kind = 3
+        Node256 Kind = 4
+)
+
+// Traverse Options.
+const (
+        // Iterate only over leaf nodes.
+        TraverseLeaf = 1
+
+        // Iterate only over non-leaf nodes.
+        TraverseNode = 2
+
+        // Iterate over all nodes in the tree.
+        TraverseAll = TraverseLeaf | TraverseNode
+
+        // Iterate in reverse order.
+        TraverseReverse = 4
+)
+
+// These errors can be returned when iteration over the tree.
+var (
+        ErrConcurrentModification = errors.New("concurrent modification has been detected")
+        ErrNoMoreNodes            = errors.New("there are no more nodes in the tree")
+)
+
+// Kind is a node type.
+type Kind int
+
+// String returns string representation of the Kind value.
+func (k Kind) String() string <span class="cov10" title="22">{
+        return []string{"Leaf", "Node4", "Node16", "Node48", "Node256"}[k]
+}</span>
+
+// Key represents the type used for keys in the Adaptive Radix Tree.
+// It can consist of any byte sequence, including Unicode characters and null bytes.
+type Key []byte
+
+// Value is an interface representing the value type stored in the tree.
+// Any type of data can be stored as a Value.
+type Value interface{}
+
+// Callback defines the function type used during tree traversal.
+// It is invoked for each node visited in the traversal.
+// If the callback function returns false, the iteration is terminated early.
+type Callback func(node Node) (cont bool)
+
+// Node represents a node within the Adaptive Radix Tree.
+type Node interface {
+        // Kind returns the type of the node, distinguishing between leaf and internal nodes.
+        Kind() Kind
+
+        // Key returns the key associated with a leaf node.
+        // This method should only be called on leaf nodes.
+        // Calling this on a non-leaf node will return nil.
+        Key() Key
+
+        // Value returns the value stored in a leaf node.
+        // This method should only be called on leaf nodes.
+        // Calling this on a non-leaf node will return nil.
+        Value() Value
+}
+
+// Iterator provides a mechanism to traverse nodes in key order within the tree.
+type Iterator interface {
+        // HasNext returns true if there are more nodes to visit during the iteration.
+        // Use this method to check for remaining nodes before calling Next.
+        HasNext() bool
+
+        // Next returns the next node in the iteration and advances the iterator's position.
+        // If the iteration has no more nodes, it returns ErrNoMoreNodes error.
+        // Ensure you call HasNext before invoking Next to avoid errors.
+        // If the tree has been structurally modified since the iterator was created,
+        // it returns an ErrConcurrentModification error.
+        Next() (Node, error)
+}
+
+// Tree is an Adaptive Radix Tree interface.
+type Tree interface {
+        // Insert adds a new key-value pair into the tree.
+        // If the key already exists in the tree, it updates its value and returns the old value along with true.
+        // If the key is new, it returns nil and false.
+        Insert(key Key, value Value) (oldValue Value, updated bool)
+
+        // Delete removes the specified key and its associated value from the tree.
+        // If the key is found and deleted, it returns the removed value and true.
+        // If the key does not exist, it returns nil and false.
+        Delete(key Key) (value Value, deleted bool)
+
+        // Search retrieves the value associated with the specified key in the tree.
+        // If the key exists, it returns the value and true.
+        // If the key does not exist, it returns nil and false.
+        Search(key Key) (value Value, found bool)
+
+        // ForEach iterates over all the nodes in the tree, invoking a provided callback function for each node.
+        // By default, it processes leaf nodes in ascending order.
+        // The iteration can be customized using options:
+        // - Pass TraverseReverse to iterate over nodes in descending order.
+        // The iteration stops if the callback function returns false, allowing for early termination.
+        ForEach(callback Callback, options ...int)
+
+        // ForEachPrefix iterates over all leaf nodes whose keys start with the specified keyPrefix,
+        // invoking a provided callback function for each matching node.
+        // By default, the iteration processes nodes in ascending order.
+        // Use the TraverseReverse option to iterate over nodes in descending order.
+        // Iteration stops if the callback function returns false, allowing for early termination.
+        ForEachPrefix(keyPrefix Key, callback Callback, options ...int)
+
+        // Iterator returns an iterator for traversing leaf nodes in the tree.
+        // By default, the iteration occurs in ascending order.
+        // To traverse nodes in reverse (descending) order, pass the TraverseReverse option.
+        Iterator(options ...int) Iterator
+
+        // Minimum retrieves the leaf node with the smallest key in the tree.
+        // If such a leaf is found, it returns its value and true.
+        // If the tree is empty, it returns nil and false.
+        Minimum() (Value, bool)
+
+        // Maximum retrieves the leaf node with the largest key in the tree.
+        // If such a leaf is found, it returns its value and true.
+        // If the tree is empty, it returns nil and false.
+        Maximum() (Value, bool)
+
+        // Size returns the number of key-value pairs stored in the tree.
+        Size() int
+}
+
+// New creates a new adaptive radix tree.
+func New() Tree <span class="cov7" title="11">{
+        return newTree()
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package art
+
+import (
+        "unsafe"
+)
+
+// nodeFactory is an interface for creating various types of ART nodes,
+// including nodes with different capacities and leaf nodes.
+type nodeFactory interface {
+        newNode4() *nodeRef
+        newNode16() *nodeRef
+        newNode48() *nodeRef
+        newNode256() *nodeRef
+
+        newLeaf(key Key, value interface{}) *nodeRef
+}
+
+// make sure that objFactory implements all methods of nodeFactory interface.
+var _ nodeFactory = &amp;objFactory{}
+
+//nolint:gochecknoglobals
+var (
+        factory = newObjFactory()
+)
+
+// newTree creates a new tree.
+func newTree() *tree <span class="cov3" title="74">{
+        return &amp;tree{
+                version: 0,
+                root:    nil,
+                size:    0,
+        }
+}</span>
+
+// objFactory implements nodeFactory interface.
+type objFactory struct{}
+
+// newObjFactory creates a new objFactory.
+func newObjFactory() nodeFactory <span class="cov1" title="2">{
+        return &amp;objFactory{}
+}</span>
+
+// Simple obj factory implementation.
+func (f *objFactory) newNode4() *nodeRef <span class="cov9" title="1124713">{
+        return &amp;nodeRef{
+                kind: Node4,
+                ref:  unsafe.Pointer(new(node4)), //#nosec:G103
+        }
+}</span>
+
+// newNode16 creates a new node16 as a nodeRef.
+func (f *objFactory) newNode16() *nodeRef <span class="cov8" title="102873">{
+        return &amp;nodeRef{
+                kind: Node16,
+                ref:  unsafe.Pointer(new(node16)), //#nosec:G103
+        }
+}</span>
+
+// newNode48 creates a new node48 as a nodeRef.
+func (f *objFactory) newNode48() *nodeRef <span class="cov5" title="3292">{
+        return &amp;nodeRef{
+                kind: Node48,
+                ref:  unsafe.Pointer(new(node48)), //#nosec:G103
+        }
+}</span>
+
+// newNode256 creates a new node256 as a nodeRef.
+func (f *objFactory) newNode256() *nodeRef <span class="cov3" title="28">{
+        return &amp;nodeRef{
+                kind: Node256,
+                ref:  unsafe.Pointer(new(node256)), //#nosec:G103
+        }
+}</span>
+
+// newLeaf creates a new leaf node as a nodeRef.
+// It clones the key to avoid any source key mutation.
+func (f *objFactory) newLeaf(key Key, value interface{}) *nodeRef <span class="cov10" title="2194466">{
+        keyClone := make(Key, len(key))
+        copy(keyClone, key)
+
+        return &amp;nodeRef{
+                kind: Leaf,
+                ref: unsafe.Pointer(&amp;leaf{ //#nosec:G103
+                        key:   keyClone,
+                        value: value,
+                }),
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package art
+
+// prefix used in the node to store the key prefix.
+// it is used to improve leaf key comparison performance.
+type prefix [maxPrefixLen]byte
+
+// node is the base struct for all node types.
+// it contains the common fields for all nodeX types.
+type node struct {
+        prefix      prefix // prefix of the node
+        prefixLen   uint16 // length of the prefix
+        childrenLen uint16 // number of children in the node4, node16, node48, node256
+}
+
+// replaceRef is used to replace node in-place by updating the reference.
+func replaceRef(oldNode **nodeRef, newNode *nodeRef) <span class="cov10" title="1108412">{
+        *oldNode = newNode
+}</span>
+
+// replaceNode is used to replace node in-place by updating the node.
+func replaceNode(oldNode *nodeRef, newNode *nodeRef) <span class="cov9" title="286075">{
+        *oldNode = *newNode
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package art
+
+// present16 is a bitfield to store the presence of keys in the node16.
+// node16 needs 16 bits to store the presence of keys.
+type present16 uint16
+
+func (p present16) hasChild(idx int) bool <span class="cov7" title="117564">{
+        return p&amp;(1&lt;&lt;idx) != 0
+}</span>
+
+func (p *present16) setAt(idx int) <span class="cov8" title="834395">{
+        *p |= 1 &lt;&lt; idx
+}</span>
+
+func (p *present16) clearAt(idx int) <span class="cov8" title="1033219">{
+        *p &amp;= ^(1 &lt;&lt; idx)
+}</span>
+
+func (p *present16) shiftRight(idx int) <span class="cov8" title="471700">{
+        p.clearAt(idx)
+        *p |= ((*p &amp; (1 &lt;&lt; (idx - 1))) &lt;&lt; 1)
+}</span>
+
+func (p *present16) shiftLeft(idx int) <span class="cov8" title="483652">{
+        p.clearAt(idx)
+        *p |= ((*p &amp; (1 &lt;&lt; (idx + 1))) &gt;&gt; 1)
+}</span>
+
+// node16 represents a node with 16 children.
+type node16 struct {
+        node
+        children [node16Max + 1]*nodeRef // +1 is for the zero byte child
+        keys     [node16Max]byte
+        present  present16
+}
+
+// minimum returns the minimum leaf node.
+func (n *node16) minimum() *leaf <span class="cov6" title="8976">{
+        return nodeMinimum(n.children[:])
+}</span>
+
+// maximum returns the maximum leaf node.
+func (n *node16) maximum() *leaf <span class="cov2" title="7">{
+        return nodeMaximum(n.children[:n.childrenLen])
+}</span>
+
+// index returns the child index for the given key.
+func (n *node16) index(kc keyChar) int <span class="cov10" title="7355120">{
+        if kc.invalid </span><span class="cov6" title="7757">{
+                return node16Max
+        }</span>
+
+        <span class="cov9" title="7347363">return findIndex(n.keys[:n.childrenLen], kc.ch)</span>
+}
+
+// childAt returns the child at the given index.
+func (n *node16) childAt(idx int) **nodeRef <span class="cov9" title="7277237">{
+        if idx &lt; 0 || idx &gt;= len(n.children) </span><span class="cov8" title="318593">{
+                return &amp;nodeNotFound
+        }</span>
+
+        <span class="cov9" title="6958644">return &amp;n.children[idx]</span>
+}
+
+func (n *node16) allChildren() []*nodeRef <span class="cov7" title="114768">{
+        return n.children[:]
+}</span>
+
+// hasCapacityForChild returns true if the node has room for more children.
+func (n *node16) hasCapacityForChild() bool <span class="cov8" title="421070">{
+        return n.childrenLen &lt; node16Max
+}</span>
+
+// grow converts the node to a node48.
+func (n *node16) grow() *nodeRef <span class="cov5" title="3272">{
+        an48 := factory.newNode48()
+        n48 := an48.node48()
+
+        copyNode(&amp;n48.node, &amp;n.node)
+        n48.children[node48Max] = n.children[node16Max] // copy zero byte child
+
+        for numChildren, i := 0, 0; i &lt; int(n.childrenLen); i++ </span><span class="cov7" title="52336">{
+                if !n.hasChild(i) </span><span class="cov0" title="0">{
+                        continue</span> // skip if the key is not present
+                }
+
+                <span class="cov7" title="52336">n48.insertChildAt(numChildren, n.keys[i], n.children[i])
+
+                numChildren++</span>
+        }
+
+        <span class="cov5" title="3272">return an48</span>
+}
+
+// caShrinkNode returns true if the node can be shriken.
+func (n *node16) isReadyToShrink() bool <span class="cov7" title="81755">{
+        return n.childrenLen &lt; node16Min
+}</span>
+
+// shrink converts the node16 into the node4.
+func (n *node16) shrink() *nodeRef <span class="cov6" title="16295">{
+        an4 := factory.newNode4()
+        n4 := an4.node4()
+
+        copyNode(&amp;n4.node, &amp;n.node)
+        n4.children[node4Max] = n.children[node16Max]
+
+        for i := 0; i &lt; node4Max; i++ </span><span class="cov7" title="65180">{
+                n4.keys[i] = n.keys[i]
+
+                if n.hasChild(i) </span><span class="cov7" title="65179">{
+                        n4.present[i] = 1
+                }</span>
+
+                <span class="cov7" title="65180">n4.children[i] = n.children[i]
+                if n4.children[i] != nil </span><span class="cov7" title="65179">{
+                        n4.childrenLen++
+                }</span>
+        }
+
+        <span class="cov6" title="16295">return an4</span>
+}
+
+func (n *node16) hasChild(idx int) bool <span class="cov7" title="117564">{
+        return n.present.hasChild(idx)
+}</span>
+
+// addChild adds a new child to the node.
+func (n *node16) addChild(kc keyChar, child *nodeRef) <span class="cov8" title="417799">{
+        pos := n.findInsertPos(kc)
+        n.makeRoom(pos)
+        n.insertChildAt(pos, kc.ch, child)
+}</span>
+
+// find the insert position for the new child.
+func (n *node16) findInsertPos(kc keyChar) int <span class="cov8" title="417799">{
+        if kc.invalid </span><span class="cov1" title="3">{
+                return node16Max
+        }</span>
+
+        <span class="cov8" title="417796">for i := 0; i &lt; int(n.childrenLen); i++ </span><span class="cov9" title="2537144">{
+                if n.keys[i] &gt; kc.ch </span><span class="cov7" title="103818">{
+                        return i
+                }</span>
+        }
+
+        <span class="cov8" title="313978">return int(n.childrenLen)</span>
+}
+
+// makeRoom makes room for a new child at the given position.
+func (n *node16) makeRoom(pos int) <span class="cov8" title="417799">{
+        if pos &lt; 0 || pos &gt;= int(n.childrenLen) </span><span class="cov8" title="313981">{
+                return
+        }</span>
+
+        // Shift keys and children to the right starting from the position
+        <span class="cov7" title="103818">copy(n.keys[pos+1:], n.keys[pos:int(n.childrenLen)])
+        copy(n.children[pos+1:], n.children[pos:int(n.childrenLen)])
+
+        for i := int(n.childrenLen); i &gt; pos; i-- </span><span class="cov8" title="471700">{
+                n.present.shiftRight(i)
+        }</span>
+}
+
+// insertChildAt inserts a new child at the given position.
+func (n *node16) insertChildAt(pos int, ch byte, child *nodeRef) <span class="cov8" title="834399">{
+        if pos &lt; 0 || pos &gt; node16Max </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="834399">if pos == node16Max </span><span class="cov1" title="4">{
+                n.children[pos] = child
+        }</span> else<span class="cov8" title="834395"> {
+                n.keys[pos] = ch
+                n.present.setAt(pos)
+                n.children[pos] = child
+                n.childrenLen++
+        }</span>
+}
+
+// deleChild removes a child from the node.
+func (n *node16) deleteChild(kc keyChar) int <span class="cov7" title="81755">{
+        if kc.invalid </span><span class="cov5" title="3888">{
+                // clear the zero byte child reference
+                n.children[node16Max] = nil
+        }</span> else<span class="cov7" title="77867"> if idx := n.index(kc); idx &gt;= 0 </span><span class="cov7" title="77867">{
+                n.deleteChildAt(idx)
+                n.clearLastElement()
+        }</span>
+
+        <span class="cov7" title="81755">return int(n.childrenLen)</span>
+}
+
+// deleteChildAt removes a child at the given position.
+func (n *node16) deleteChildAt(idx int) <span class="cov7" title="77867">{
+        childrenLen := int(n.childrenLen)
+        if idx &gt;= childrenLen </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        // Shift keys and children to the left, overwriting the deleted index
+        <span class="cov7" title="77867">copy(n.keys[idx:], n.keys[idx+1:childrenLen])
+        copy(n.children[idx:], n.children[idx+1:childrenLen])
+
+        // shift elements to the left to fill the gap
+        for i := idx; i &lt; childrenLen &amp;&amp; i+1 &lt; node16Max; i++ </span><span class="cov8" title="483652">{
+                n.present.shiftLeft(i)
+        }</span>
+
+        <span class="cov7" title="77867">n.childrenLen--</span>
+}
+
+// clearLastElement clears the last element in the node.
+func (n *node16) clearLastElement() <span class="cov7" title="77867">{
+        lastIdx := int(n.childrenLen)
+        n.keys[lastIdx] = 0
+        n.present.clearAt(lastIdx)
+        n.children[lastIdx] = nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package art
+
+// Node with 256 children.
+type node256 struct {
+        node
+        children [node256Max + 1]*nodeRef // +1 is for the zero byte child
+}
+
+// minimum returns the minimum leaf node.
+func (n *node256) minimum() *leaf <span class="cov1" title="3">{
+        return nodeMinimum(n.children[:])
+}</span>
+
+// maximum returns the maximum leaf node.
+func (n *node256) maximum() *leaf <span class="cov1" title="2">{
+        return nodeMaximum(n.children[:node256Max])
+}</span>
+
+// index returns the index of the child with the given key.
+func (n *node256) index(kc keyChar) int <span class="cov10" title="288762">{
+        if kc.invalid </span><span class="cov1" title="4">{ // handle zero byte in the key
+                return node256Max
+        }</span>
+
+        <span class="cov9" title="288758">return int(kc.ch)</span>
+}
+
+// childAt returns the child at the given index.
+func (n *node256) childAt(idx int) **nodeRef <span class="cov9" title="288295">{
+        if idx &lt; 0 || idx &gt;= len(n.children) </span><span class="cov0" title="0">{
+                return &amp;nodeNotFound
+        }</span>
+
+        <span class="cov9" title="288295">return &amp;n.children[idx]</span>
+}
+
+func (n *node256) allChildren() []*nodeRef <span class="cov2" title="15">{
+        return n.children[:]
+}</span>
+
+// addChild adds a new child to the node.
+func (n *node256) addChild(kc keyChar, child *nodeRef) <span class="cov6" title="2275">{
+        if kc.invalid </span><span class="cov1" title="1">{
+                // handle zero byte in the key
+                n.children[node256Max] = child
+        }</span> else<span class="cov6" title="2274"> {
+                // insert new child
+                n.children[kc.ch] = child
+                n.childrenLen++
+        }</span>
+}
+
+// hasCapacityForChild for node256 always returns true.
+func (n *node256) hasCapacityForChild() bool <span class="cov6" title="1267">{
+        return true
+}</span>
+
+// grow for node256 always returns nil,
+// because node256 has the maximum capacity.
+func (n *node256) grow() *nodeRef <span class="cov0" title="0">{
+        return nil
+}</span>
+
+// isReadyToShrink returns true if the node can be shrunk.
+func (n *node256) isReadyToShrink() bool <span class="cov4" title="213">{
+        return n.childrenLen &lt; node256Min
+}</span>
+
+// shrink shrinks the node to a smaller type.
+func (n *node256) shrink() *nodeRef <span class="cov2" title="11">{
+        an48 := factory.newNode48()
+        n48 := an48.node48()
+
+        copyNode(&amp;n48.node, &amp;n.node)
+        n48.children[node48Min] = n.children[node256Max] // copy zero byte child
+
+        for numChildren, i := 0, 0; i &lt; node256Max; i++ </span><span class="cov6" title="2816">{
+                if n.children[i] == nil </span><span class="cov6" title="2287">{
+                        continue</span> // skip if the child is nil
+                }
+                // copy elements from n256 to n48 to the last position
+                <span class="cov5" title="529">n48.insertChildAt(numChildren, byte(i), n.children[i])
+
+                numChildren++</span>
+        }
+
+        <span class="cov2" title="11">return an48</span>
+}
+
+// deleteChild removes the child with the given key.
+func (n *node256) deleteChild(kc keyChar) int <span class="cov4" title="213">{
+        if kc.invalid </span><span class="cov1" title="2">{
+                // clear the zero byte child reference
+                n.children[node256Max] = nil
+        }</span> else<span class="cov4" title="211"> if idx := n.index(kc); n.children[idx] != nil </span><span class="cov4" title="211">{
+                // clear the child at the given index
+                n.children[idx] = nil
+                n.childrenLen--
+        }</span>
+
+        <span class="cov4" title="213">return int(n.childrenLen)</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package art
+
+// node4 represents a node with 4 children.
+type node4 struct {
+        node
+        children [node4Max + 1]*nodeRef // pointers to the child nodes, +1 is for the zero byte child
+        keys     [node4Max]byte         // keys for the children
+        present  [node4Max]byte         // present bits for the keys
+}
+
+// minimum returns the minimum leaf node.
+func (n *node4) minimum() *leaf <span class="cov8" title="282180">{
+        return nodeMinimum(n.children[:])
+}</span>
+
+// maximum returns the maximum leaf node.
+func (n *node4) maximum() *leaf <span class="cov1" title="4">{
+        return nodeMaximum(n.children[:n.childrenLen])
+}</span>
+
+// index returns the index of the given character.
+func (n *node4) index(kc keyChar) int <span class="cov10" title="6070351">{
+        if kc.invalid </span><span class="cov7" title="75107">{
+                return node4Max
+        }</span>
+
+        <span class="cov9" title="5995244">return findIndex(n.keys[:n.childrenLen], kc.ch)</span>
+}
+
+// childAt returns the child at the given index.
+func (n *node4) childAt(idx int) **nodeRef <span class="cov9" title="5850593">{
+        if idx &lt; 0 || idx &gt;= len(n.children) </span><span class="cov8" title="755753">{
+                return &amp;nodeNotFound
+        }</span>
+
+        <span class="cov9" title="5094840">return &amp;n.children[idx]</span>
+}
+
+func (n *node4) allChildren() []*nodeRef <span class="cov9" title="1247679">{
+        return n.children[:]
+}</span>
+
+// hasCapacityForChild returns true if the node has room for more children.
+func (n *node4) hasCapacityForChild() bool <span class="cov9" title="2972432">{
+        return n.childrenLen &lt; node4Max
+}</span>
+
+// grow converts the node4 into the node16.
+func (n *node4) grow() *nodeRef <span class="cov7" title="102411">{
+        an16 := factory.newNode16()
+        n16 := an16.node16()
+
+        copyNode(&amp;n16.node, &amp;n.node)
+        n16.children[node16Max] = n.children[node4Max] // copy zero byte child
+
+        for i := 0; i &lt; int(n.childrenLen); i++ </span><span class="cov8" title="409640">{
+                // skip if the key is not present
+                if n.present[i] == 0 </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                // copy elements from n4 to n16 to the last position
+                <span class="cov8" title="409640">n16.insertChildAt(i, n.keys[i], n.children[i])</span>
+        }
+
+        <span class="cov7" title="102411">return an16</span>
+}
+
+// isReadyToShrink returns true if the node is under-utilized and ready to shrink.
+func (n *node4) isReadyToShrink() bool <span class="cov8" title="257293">{
+        // we have to return the number of children for the current node(node4) as
+        // `node.numChildren` plus one if zero node is not nil.
+        // For all higher nodes(16/48/256) we simply copy zero node to a smaller node
+        // see deleteChild() and shrink() methods for implementation details
+        numChildren := n.childrenLen
+        if n.children[node4Max] != nil </span><span class="cov3" title="42">{
+                numChildren++
+        }</span>
+
+        <span class="cov8" title="257293">return numChildren &lt; node4Min</span>
+}
+
+// shrink converts the node4 into the leaf node or a node with fewer children.
+func (n *node4) shrink() *nodeRef <span class="cov7" title="163636">{
+        // Select the non-nil child node
+        var nonNilChild *nodeRef
+        if n.children[0] != nil </span><span class="cov7" title="163621">{
+                nonNilChild = n.children[0]
+        }</span> else<span class="cov2" title="15"> {
+                nonNilChild = n.children[node4Max]
+        }</span>
+
+        // if the only child is a leaf node, return it
+        <span class="cov7" title="163636">if nonNilChild.isLeaf() </span><span class="cov7" title="127606">{
+                return nonNilChild
+        }</span>
+
+        // update the prefix of the child node
+        <span class="cov7" title="36030">n.adjustPrefix(nonNilChild.node())
+
+        return nonNilChild</span>
+}
+
+// adjustPrefix handles prefix adjustments for a non-leaf child.
+func (n *node4) adjustPrefix(childNode *node) <span class="cov7" title="36030">{
+        nodePrefLen := int(n.prefixLen)
+
+        // at this point, the node has only one child
+        // copy the key part of the current node as prefix
+        if nodePrefLen &lt; maxPrefixLen </span><span class="cov7" title="36027">{
+                n.prefix[nodePrefLen] = n.keys[0]
+                nodePrefLen++
+        }</span>
+
+        // copy the part of child prefix that fits into the current node
+        <span class="cov7" title="36030">if nodePrefLen &lt; maxPrefixLen </span><span class="cov7" title="36022">{
+                childPrefLen := minInt(int(childNode.prefixLen), maxPrefixLen-nodePrefLen)
+                copy(n.prefix[nodePrefLen:], childNode.prefix[:childPrefLen])
+                nodePrefLen += childPrefLen
+        }</span>
+
+        // copy the part of the current node prefix that fits into the child node
+        <span class="cov7" title="36030">prefixLen := minInt(nodePrefLen, maxPrefixLen)
+        copy(childNode.prefix[:], n.prefix[:prefixLen])
+        childNode.prefixLen += n.prefixLen + 1</span>
+}
+
+// addChild adds a new child to the node.
+func (n *node4) addChild(kc keyChar, child *nodeRef) <span class="cov9" title="2870022">{
+        pos := n.findInsertPos(kc)
+        n.makeRoom(pos)
+        n.insertChildAt(pos, kc.ch, child)
+}</span>
+
+// find the insert position for the new child.
+func (n *node4) findInsertPos(kc keyChar) int <span class="cov9" title="2870022">{
+        if kc.invalid </span><span class="cov8" title="331153">{
+                return node4Max
+        }</span>
+
+        <span class="cov9" title="2538869">numChildren := int(n.childrenLen)
+        for i := 0; i &lt; numChildren; i++ </span><span class="cov9" title="2069810">{
+                if n.keys[i] &gt; kc.ch </span><span class="cov7" title="107046">{
+                        return i
+                }</span>
+        }
+
+        <span class="cov9" title="2431823">return numChildren</span>
+}
+
+// makeRoom creates space for the new child by shifting the elements to the right.
+func (n *node4) makeRoom(pos int) <span class="cov9" title="2870022">{
+        if pos &lt; 0 || pos &gt;= int(n.childrenLen) </span><span class="cov9" title="2762976">{
+                return
+        }</span>
+
+        <span class="cov7" title="107046">for i := int(n.childrenLen); i &gt; pos; i-- </span><span class="cov7" title="141204">{
+                n.keys[i] = n.keys[i-1]
+                n.present[i] = n.present[i-1]
+                n.children[i] = n.children[i-1]
+        }</span>
+}
+
+// insertChildAt inserts the child at the given position.
+func (n *node4) insertChildAt(pos int, ch byte, child *nodeRef) <span class="cov9" title="2870022">{
+        if pos == node4Max </span><span class="cov8" title="331153">{
+                n.children[pos] = child
+        }</span> else<span class="cov9" title="2538869"> {
+                n.keys[pos] = ch
+                n.present[pos] = 1
+                n.children[pos] = child
+                n.childrenLen++
+        }</span>
+}
+
+// deleteChild deletes the child from the node.
+func (n *node4) deleteChild(kc keyChar) int <span class="cov8" title="257293">{
+        if kc.invalid </span><span class="cov7" title="37539">{
+                // clear the zero byte child reference
+                n.children[node4Max] = nil
+        }</span> else<span class="cov8" title="219754"> if idx := n.index(kc); idx &gt;= 0 </span><span class="cov8" title="219754">{
+                n.deleteChildAt(idx)
+                n.clearLastElement()
+        }</span>
+
+        // we have to return the number of children for the current node(node4) as
+        // `n.numChildren` plus one if null node is not nil.
+        // `Shrink` method can be invoked after this method,
+        // `Shrink` can convert this node into a leaf node type.
+        // For all higher nodes(16/48/256) we simply copy null node to a smaller node
+        // see deleteChild() and shrink() methods for implementation details
+        <span class="cov8" title="257293">numChildren := int(n.childrenLen)
+        if n.children[node4Max] != nil </span><span class="cov3" title="42">{
+                numChildren++
+        }</span>
+
+        <span class="cov8" title="257293">return numChildren</span>
+}
+
+// deleteChildAt deletes the child at the given index
+// by shifting the elements to the left to overwrite deleted child.
+func (n *node4) deleteChildAt(idx int) <span class="cov8" title="219754">{
+        for i := idx; i &lt; int(n.childrenLen) &amp;&amp; i+1 &lt; node4Max; i++ </span><span class="cov8" title="469806">{
+                n.keys[i] = n.keys[i+1]
+                n.present[i] = n.present[i+1]
+                n.children[i] = n.children[i+1]
+        }</span>
+
+        <span class="cov8" title="219754">n.childrenLen--</span>
+}
+
+// clearLastElement clears the last element in the node.
+func (n *node4) clearLastElement() <span class="cov8" title="219754">{
+        lastIdx := int(n.childrenLen)
+        n.keys[lastIdx] = 0
+        n.present[lastIdx] = 0
+        n.children[lastIdx] = nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package art
+
+// Node with 48 children.
+const (
+        n48bitShift = 6  // 2^n48bitShift == n48maskLen
+        n48maskLen  = 64 // it should be sizeof(node48.present[0])
+)
+
+// present48 is a bitfield to store the presence of keys in the node48.
+// It is a bitfield of 256 bits, so it is stored in 4 uint64.
+type present48 [4]uint64
+
+func (p present48) hasChild(ch int) bool <span class="cov10" title="3564487">{
+        return p[ch&gt;&gt;n48bitShift]&amp;(1&lt;&lt;(ch%n48maskLen)) != 0
+}</span>
+
+func (p *present48) setAt(ch int) <span class="cov7" title="66584">{
+        (*p)[ch&gt;&gt;n48bitShift] |= (1 &lt;&lt; (ch % n48maskLen))
+}</span>
+
+func (p *present48) clearAt(ch int) <span class="cov5" title="2025">{
+        (*p)[ch&gt;&gt;n48bitShift] &amp;= ^(1 &lt;&lt; (ch % n48maskLen))
+}</span>
+
+type node48 struct {
+        node
+        children [node48Max + 1]*nodeRef // +1 is for the zero byte child
+        keys     [node256Max]byte
+        present  present48 // need 256 bits for keys
+}
+
+// minimum returns the minimum leaf node.
+func (n *node48) minimum() *leaf <span class="cov4" title="227">{
+        if n.children[node48Max] != nil </span><span class="cov3" title="114">{
+                return n.children[node48Max].minimum()
+        }</span>
+
+        <span class="cov3" title="113">idx := 0
+        for !n.hasChild(idx) </span><span class="cov6" title="10969">{
+                idx++
+        }</span>
+
+        <span class="cov3" title="113">if n.children[n.keys[idx]] != nil </span><span class="cov3" title="113">{
+                return n.children[n.keys[idx]].minimum()
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+// maximum returns the maximum leaf node.
+func (n *node48) maximum() *leaf <span class="cov1" title="1">{
+        idx := node256Max - 1
+        for !n.hasChild(idx) </span><span class="cov4" title="208">{
+                idx--
+        }</span>
+
+        <span class="cov1" title="1">return n.children[n.keys[idx]].maximum()</span>
+}
+
+// index returns the index of the child with the given key.
+func (n *node48) index(kc keyChar) int <span class="cov9" title="2300329">{
+        if kc.invalid </span><span class="cov4" title="509">{
+                return node48Max
+        }</span>
+
+        <span class="cov9" title="2299820">if n.hasChild(int(kc.ch)) </span><span class="cov9" title="2289509">{
+                idx := int(n.keys[kc.ch])
+                if idx &lt; node48Max &amp;&amp; n.children[idx] != nil </span><span class="cov9" title="2289509">{
+                        return idx
+                }</span>
+        }
+
+        <span class="cov6" title="10311">return indexNotFound</span>
+}
+
+// childAt returns the child at the given index.
+func (n *node48) childAt(idx int) **nodeRef <span class="cov9" title="2298256">{
+        if idx &lt; 0 || idx &gt;= len(n.children) </span><span class="cov6" title="10311">{
+                return &amp;nodeNotFound
+        }</span>
+
+        <span class="cov9" title="2287945">return &amp;n.children[idx]</span>
+}
+
+func (n *node48) allChildren() []*nodeRef <span class="cov6" title="4438">{
+        return n.children[:]
+}</span>
+
+// hasCapacityForChild returns true if the node has room for more children.
+func (n *node48) hasCapacityForChild() bool <span class="cov6" title="13742">{
+        return n.childrenLen &lt; node48Max
+}</span>
+
+// grow converts the node to a node256.
+func (n *node48) grow() *nodeRef <span class="cov2" title="22">{
+        an256 := factory.newNode256()
+        n256 := an256.node256()
+
+        copyNode(&amp;n256.node, &amp;n.node)
+        n256.children[node256Max] = n.children[node48Max] // copy zero byte child
+
+        for i := 0; i &lt; node256Max; i++ </span><span class="cov6" title="5632">{
+                if n.hasChild(i) </span><span class="cov5" title="1008">{
+                        n256.addChild(keyChar{ch: byte(i)}, n.children[n.keys[i]])
+                }</span>
+        }
+
+        <span class="cov2" title="22">return an256</span>
+}
+
+// isReadyToShrink returns true if the node can be shrunk to a smaller node type.
+func (n *node48) isReadyToShrink() bool <span class="cov5" title="2279">{
+        return n.childrenLen &lt; node48Min
+}</span>
+
+// shrink converts the node to a node16.
+func (n *node48) shrink() *nodeRef <span class="cov4" title="435">{
+        an16 := factory.newNode16()
+        n16 := an16.node16()
+
+        copyNode(&amp;n16.node, &amp;n.node)
+        n16.children[node16Max] = n.children[node48Max]
+        numChildren := 0
+
+        for i, idx := range n.keys </span><span class="cov7" title="111360">{
+                if !n.hasChild(i) </span><span class="cov7" title="104400">{
+                        continue</span> // skip if the key is not present
+                }
+
+                <span class="cov6" title="6960">child := n.children[idx]
+                if child == nil </span><span class="cov0" title="0">{
+                        continue</span> // skip if the child is nil
+                }
+
+                // copy elements from n48 to n16 to the last position
+                <span class="cov6" title="6960">n16.insertChildAt(numChildren, byte(i), child)
+
+                numChildren++</span>
+        }
+
+        <span class="cov4" title="435">return an16</span>
+}
+
+func (n *node48) hasChild(idx int) bool <span class="cov10" title="3564487">{
+        return n.present.hasChild(idx)
+}</span>
+
+// addChild adds a new child to the node.
+func (n *node48) addChild(kc keyChar, child *nodeRef) <span class="cov6" title="13721">{
+        pos := n.findInsertPos(kc)
+        n.insertChildAt(pos, kc.ch, child)
+}</span>
+
+// find the insert position for the new child.
+func (n *node48) findInsertPos(kc keyChar) int <span class="cov6" title="13721">{
+        if kc.invalid </span><span class="cov1" title="1">{
+                return node48Max
+        }</span>
+
+        <span class="cov6" title="13720">var i int
+        for i &lt; node48Max &amp;&amp; n.children[i] != nil </span><span class="cov8" title="261818">{
+                i++
+        }</span>
+
+        <span class="cov6" title="13720">return i</span>
+}
+
+// insertChildAt inserts a child at the given position.
+func (n *node48) insertChildAt(pos int, ch byte, child *nodeRef) <span class="cov7" title="66586">{
+        if pos == node48Max </span><span class="cov1" title="2">{
+                // insert the child at the zero byte child reference
+                n.children[node48Max] = child
+        }</span> else<span class="cov7" title="66584"> {
+                // insert the child at the given index
+                n.keys[ch] = byte(pos)
+                n.present.setAt(int(ch))
+                n.children[pos] = child
+                n.childrenLen++
+        }</span>
+}
+
+// deleteChild removes the child with the given key.
+func (n *node48) deleteChild(kc keyChar) int <span class="cov5" title="2279">{
+        if kc.invalid </span><span class="cov4" title="254">{
+                // clear the zero byte child reference
+                n.children[node48Max] = nil
+        }</span> else<span class="cov5" title="2025"> if idx := n.index(kc); idx &gt;= 0 &amp;&amp; n.children[idx] != nil </span><span class="cov5" title="2025">{
+                // clear the child at the given index
+                n.keys[kc.ch] = 0
+                n.present.clearAt(int(kc.ch))
+                n.children[idx] = nil
+                n.childrenLen--
+        }</span>
+
+        <span class="cov5" title="2279">return int(n.childrenLen)</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package art
+
+import "bytes"
+
+// Leaf node stores the key-value pair.
+type leaf struct {
+        key   Key
+        value interface{}
+}
+
+// match returns true if the leaf node's key matches the given key.
+func (l *leaf) match(key Key) bool <span class="cov10" title="1550165">{
+        return len(l.key) == len(key) &amp;&amp; bytes.Equal(l.key, key)
+}</span>
+
+// prefixMatch returns true if the leaf node's key has the given key as a prefix.
+func (l *leaf) prefixMatch(key Key) bool <span class="cov9" title="471847">{
+        if key == nil || len(l.key) &lt; len(key) </span><span class="cov7" title="34283">{
+                return false
+        }</span>
+
+        <span class="cov9" title="437564">return bytes.Equal(l.key[:len(key)], key)</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package art
+
+import (
+        "unsafe"
+)
+
+// indexNotFound is a special index value
+// that indicates that the index is not found.
+const indexNotFound = -1
+
+// nodeNotFound is a special node pointer
+// that indicates that the node is not found
+// for different internal tree operations.
+var nodeNotFound *nodeRef //nolint:gochecknoglobals
+
+// nodeRef stores all available tree nodes leaf and nodeX types
+// as a ref to *unsafe* pointer.
+// The kind field is used to determine the type of the node.
+type nodeRef struct {
+        ref  unsafe.Pointer
+        kind Kind
+}
+
+type nodeLeafer interface {
+        minimum() *leaf
+        maximum() *leaf
+}
+
+type nodeSizeManager interface {
+        hasCapacityForChild() bool
+        grow() *nodeRef
+
+        isReadyToShrink() bool
+        shrink() *nodeRef
+}
+
+type nodeOperations interface {
+        addChild(kc keyChar, child *nodeRef)
+        deleteChild(kc keyChar) int
+}
+
+type nodeChildren interface {
+        childAt(idx int) **nodeRef
+        allChildren() []*nodeRef
+}
+
+type nodeKeyIndexer interface {
+        index(kc keyChar) int
+}
+
+// noder is an interface that defines methods that
+// must be implemented by nodeRef and all node types.
+// extra interfaces are used to group methods by their purpose
+// and help with code readability.
+type noder interface {
+        nodeLeafer
+        nodeOperations
+        nodeChildren
+        nodeKeyIndexer
+        nodeSizeManager
+}
+
+// toNode converts the nodeRef to specific node type.
+// the idea is to avoid type assertion in the code in multiple places.
+func toNode(nr *nodeRef) noder <span class="cov10" title="23718417">{
+        if nr == nil </span><span class="cov1" title="2">{
+                return noopNoder
+        }</span>
+
+        <span class="cov9" title="23718415">switch nr.kind </span>{ //nolint:exhaustive
+        case Node4:<span class="cov9" title="10610187">
+                return nr.node4()</span>
+        case Node16:<span class="cov9" title="7903831">
+                return nr.node16()</span>
+        case Node48:<span class="cov8" title="2318993">
+                return nr.node48()</span>
+        case Node256:<span class="cov7" title="290052">
+                return nr.node256()</span>
+        default:<span class="cov8" title="2595352">
+                return noopNoder</span>
+        }
+}
+
+// noop is a no-op noder implementation.
+type noop struct{}
+
+func (*noop) minimum() *leaf             <span class="cov1" title="1">{ return nil }</span>
+func (*noop) maximum() *leaf             <span class="cov1" title="1">{ return nil }</span>
+func (*noop) index(keyChar) int          <span class="cov0" title="0">{ return indexNotFound }</span>
+func (*noop) childAt(int) **nodeRef      <span class="cov0" title="0">{ return &amp;nodeNotFound }</span>
+func (*noop) allChildren() []*nodeRef    <span class="cov8" title="2595350">{ return nil }</span>
+func (*noop) hasCapacityForChild() bool  <span class="cov0" title="0">{ return true }</span>
+func (*noop) grow() *nodeRef             <span class="cov1" title="1">{ return nil }</span>
+func (*noop) isReadyToShrink() bool      <span class="cov0" title="0">{ return false }</span>
+func (*noop) shrink() *nodeRef           <span class="cov1" title="1">{ return nil }</span>
+func (*noop) addChild(keyChar, *nodeRef) {<span class="cov0" title="0">}</span>
+func (*noop) deleteChild(keyChar) int    <span class="cov0" title="0">{ return 0 }</span>
+
+// noopNoder is the default Noder implementation.
+var noopNoder noder = &amp;noop{} //nolint:gochecknoglobals
+
+// assert that all node types implement noder interface.
+var _ noder = (*node4)(nil)
+var _ noder = (*node16)(nil)
+var _ noder = (*node48)(nil)
+var _ noder = (*node256)(nil)
+
+// assert that nodeRef implements public Node interface.
+var _ Node = (*nodeRef)(nil)
+
+// Kind returns the node kind.
+func (nr *nodeRef) Kind() Kind <span class="cov9" title="4558318">{
+        return nr.kind
+}</span>
+
+// Key returns the node key for leaf nodes.
+// for nodeX types, it returns nil.
+func (nr *nodeRef) Key() Key <span class="cov3" title="113">{
+        if nr.isLeaf() </span><span class="cov3" title="112">{
+                return nr.leaf().key
+        }</span>
+
+        <span class="cov1" title="1">return nil</span>
+}
+
+// Value returns the node value for leaf nodes.
+// for nodeX types, it returns nil.
+func (nr *nodeRef) Value() Value <span class="cov8" title="943859">{
+        if nr.isLeaf() </span><span class="cov8" title="943858">{
+                return nr.leaf().value
+        }</span>
+
+        <span class="cov1" title="1">return nil</span>
+}
+
+// isLeaf returns true if the node is a leaf node.
+func (nr *nodeRef) isLeaf() bool <span class="cov9" title="20148328">{
+        return nr.kind == Leaf
+}</span>
+
+// setPrefix sets the node prefix with the new prefix and prefix length.
+func (nr *nodeRef) setPrefix(newPrefix []byte, prefixLen int) <span class="cov8" title="1108330">{
+        n := nr.node()
+
+        n.prefixLen = uint16(prefixLen) //#nosec:G115
+        for i := 0; i &lt; minInt(prefixLen, maxPrefixLen); i++ </span><span class="cov8" title="1023181">{
+                n.prefix[i] = newPrefix[i]
+        }</span>
+}
+
+// minimum returns itself if the node is a leaf node.
+// otherwise it returns the minimum leaf node under the current node.
+func (nr *nodeRef) minimum() *leaf <span class="cov7" title="532508">{
+        if nr.kind == Leaf </span><span class="cov7" title="241121">{
+                return nr.leaf()
+        }</span>
+
+        <span class="cov7" title="291387">return toNode(nr).minimum()</span>
+}
+
+// maximum returns itself if the node is a leaf node.
+// otherwise it returns the maximum leaf node under the current node.
+func (nr *nodeRef) maximum() *leaf <span class="cov2" title="22">{
+        if nr.kind == Leaf </span><span class="cov2" title="7">{
+                return nr.leaf()
+        }</span>
+
+        <span class="cov2" title="15">return toNode(nr).maximum()</span>
+}
+
+// findChildByKey returns the child node reference for the given key.
+func (nr *nodeRef) findChildByKey(key Key, keyOffset int) **nodeRef <span class="cov9" title="15714381">{
+        n := toNode(nr)
+        idx := n.index(key.charAt(keyOffset))
+
+        return n.childAt(idx)
+}</span>
+
+// nodeX/leaf casts the nodeRef to the specific nodeX/leaf type.
+func (nr *nodeRef) node() *node       <span class="cov9" title="18916965">{ return (*node)(nr.ref) }</span>    // node casts nodeRef to node.
+func (nr *nodeRef) node4() *node4     <span class="cov9" title="10626488">{ return (*node4)(nr.ref) }</span>   // node4 casts nodeRef to node4.
+func (nr *nodeRef) node16() *node16   <span class="cov9" title="8006696">{ return (*node16)(nr.ref) }</span>  // node16 casts nodeRef to node16.
+func (nr *nodeRef) node48() *node48   <span class="cov8" title="2326715">{ return (*node48)(nr.ref) }</span>  // node48 casts nodeRef to node48.
+func (nr *nodeRef) node256() *node256 <span class="cov7" title="290075">{ return (*node256)(nr.ref) }</span> // node256 casts nodeRef to node256.
+func (nr *nodeRef) leaf() *leaf       <span class="cov9" title="4074844">{ return (*leaf)(nr.ref) }</span>    // leaf casts nodeRef to leaf.
+
+// addChild adds a new child node to the current node.
+// If the node is full, it grows to the next node type.
+func (nr *nodeRef) addChild(kc keyChar, child *nodeRef) <span class="cov8" title="3408511">{
+        n := toNode(nr)
+
+        if n.hasCapacityForChild() </span><span class="cov8" title="3302809">{
+                n.addChild(kc, child)
+        }</span> else<span class="cov7" title="105702"> {
+                bigNode := n.grow()         // grow to the next node type
+                bigNode.addChild(kc, child) // recursively add the child to the new node
+                replaceNode(nr, bigNode)    // replace the current node with the new node
+        }</span>
+}
+
+// deleteChild deletes the child node from the current node.
+// If the node can shrink after, it shrinks to the previous node type.
+func (nr *nodeRef) deleteChild(kc keyChar) bool <span class="cov7" title="341540">{
+        shrank := false
+        n := toNode(nr)
+        n.deleteChild(kc)
+
+        if n.isReadyToShrink() </span><span class="cov7" title="180373">{
+                shrank = true
+                smallNode := n.shrink()    // shrink to the previous node type
+                replaceNode(nr, smallNode) // replace the current node with the shrank node
+        }</span>
+
+        <span class="cov7" title="341540">return shrank</span>
+}
+
+// match finds the first mismatched index between
+// the node's prefix and the specified key prefix.
+// This approach efficiently identifies the mismatch by
+// leveraging the node's existing prefix data.
+func (nr *nodeRef) match(key Key, keyOffset int) int /* 1st mismatch index*/ <span class="cov8" title="1335747">{
+        // calc the remaining key length from offset
+        keyRemaining := len(key) - keyOffset
+        if keyRemaining &lt; 0 </span><span class="cov1" title="1">{
+                return 0
+        }</span>
+
+        <span class="cov8" title="1335746">n := nr.node()
+
+        // the maximum length we can check against the node's prefix
+        maxPrefixLen := minInt(int(n.prefixLen), maxPrefixLen)
+        limit := minInt(maxPrefixLen, keyRemaining)
+
+        // compare the key against the node's prefix
+        for i := 0; i &lt; limit; i++ </span><span class="cov8" title="2088852">{
+                if n.prefix[i] != key[keyOffset+i] </span><span class="cov7" title="240862">{
+                        return i
+                }</span>
+        }
+
+        <span class="cov8" title="1094884">return limit</span>
+}
+
+// matchDeep returns the first index where the key mismatches,
+// starting with the node's prefix(see match) and continuing with the minimum leaf's key.
+// It returns the mismatch index or matches up to the key's end.
+func (nr *nodeRef) matchDeep(key Key, keyOffset int) int /* mismatch index*/ <span class="cov8" title="1032291">{
+        mismatchIdx := nr.match(key, keyOffset)
+        if mismatchIdx &lt; maxPrefixLen </span><span class="cov8" title="1032112">{
+                return mismatchIdx
+        }</span>
+
+        <span class="cov3" title="179">leafKey := nr.minimum().key
+        limit := minInt(len(leafKey), len(key)) - keyOffset
+
+        for ; mismatchIdx &lt; limit; mismatchIdx++ </span><span class="cov3" title="272">{
+                if leafKey[keyOffset+mismatchIdx] != key[keyOffset+mismatchIdx] </span><span class="cov3" title="115">{
+                        break</span>
+                }
+        }
+
+        <span class="cov3" title="179">return mismatchIdx</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package art
+
+// treeOpResult represents the result of the tree operation.
+type treeOpResult int
+
+const (
+        // treeOpNoChange indicates that the key was not found.
+        treeOpNoChange treeOpResult = iota
+
+        // treeOpInserted indicates that the key/value was inserted.
+        treeOpInserted
+
+        // treeOpUpdated indicates that the existing key was updated with a new value.
+        treeOpUpdated
+
+        // treeOpDeleted indicates that the key was deleted.
+        treeOpDeleted
+)
+
+// keyChar stores the key character and an flag
+// to indicate if the key char is invalid.
+type keyChar struct {
+        ch      byte
+        invalid bool
+}
+
+// singleton keyChar instance to indicate
+// that the key char is invalid.
+//
+//nolint:gochecknoglobals
+var keyCharInvalid = keyChar{ch: 0, invalid: true}
+
+// charAt returns the character at the given index.
+// If the index is out of bounds, it returns 0 and false.
+func (k Key) charAt(idx int) keyChar <span class="cov10" title="19357656">{
+        if k.isValid(idx) </span><span class="cov9" title="18901438">{
+                return keyChar{ch: k[idx]}
+        }</span>
+
+        <span class="cov7" title="456218">return keyCharInvalid</span>
+}
+
+// isValid checks if the given index is within the bounds of the key.
+func (k Key) isValid(idx int) bool <span class="cov10" title="19357656">{
+        return idx &gt;= 0 &amp;&amp; idx &lt; len(k)
+}</span>
+
+// tree is the main data structure of the ART tree.
+type tree struct {
+        version int      // version is used to detect concurrent modifications
+        size    int      // size is the number of elements in the tree
+        root    *nodeRef // root is the root node of the tree
+}
+
+// make sure that tree implements all methods from the Tree interface.
+var _ Tree = (*tree)(nil)
+
+// Insert inserts the given key and value into the tree.
+// If the key already exists, it updates the value and
+// returns the old value with second return value set to true.
+func (tr *tree) Insert(key Key, value Value) (Value, bool) <span class="cov8" title="2193481">{
+        oldVal, status := tr.insertRecursively(&amp;tr.root, key, value, 0)
+        if status == treeOpInserted </span><span class="cov8" title="2193478">{
+                tr.version++
+                tr.size++
+        }</span>
+
+        <span class="cov8" title="2193481">return oldVal, status == treeOpUpdated</span>
+}
+
+// Delete deletes the given key from the tree.
+func (tr *tree) Delete(key Key) (Value, bool) <span class="cov7" title="341559">{
+        val, status := tr.deleteRecursively(&amp;tr.root, key, 0)
+        if status == treeOpDeleted </span><span class="cov7" title="341555">{
+                tr.version++
+                tr.size--
+
+                return val, true
+        }</span>
+
+        <span class="cov1" title="4">return nil, false</span>
+}
+
+// Search searches for the given key in the tree.
+func (tr *tree) Search(key Key) (Value, bool) <span class="cov7" title="341237">{
+        keyOffset := 0
+
+        current := tr.root
+        for current != nil </span><span class="cov8" title="2506950">{
+                if current.isLeaf() </span><span class="cov7" title="341207">{
+                        leaf := current.leaf()
+                        if leaf.match(key) </span><span class="cov7" title="341201">{
+                                return leaf.value, true
+                        }</span>
+
+                        <span class="cov1" title="6">return nil, false</span>
+                }
+
+                <span class="cov8" title="2165743">curNode := current.node()
+                if curNode.prefixLen &gt; 0 </span><span class="cov7" title="141422">{
+                        prefixLen := current.match(key, keyOffset)
+                        if prefixLen != minInt(int(curNode.prefixLen), maxPrefixLen) </span><span class="cov1" title="1">{
+                                return nil, false
+                        }</span>
+
+                        <span class="cov7" title="141421">keyOffset += int(curNode.prefixLen)</span>
+                }
+
+                <span class="cov8" title="2165742">next := current.findChildByKey(key, keyOffset)
+                if *next != nil </span><span class="cov8" title="2165720">{
+                        current = *next
+                }</span> else<span class="cov2" title="22"> {
+                        current = nil
+                }</span>
+
+                <span class="cov8" title="2165742">keyOffset++</span>
+        }
+
+        <span class="cov2" title="29">return nil, false</span>
+}
+
+// Minimum returns the minimum key in the tree.
+func (tr *tree) Minimum() (Value, bool) <span class="cov1" title="5">{
+        if tr == nil || tr.root == nil </span><span class="cov1" title="1">{
+                return nil, false
+        }</span>
+
+        <span class="cov1" title="4">return tr.root.minimum().value, true</span>
+}
+
+// Maximum returns the maximum key in the tree.
+func (tr *tree) Maximum() (Value, bool) <span class="cov1" title="2">{
+        if tr == nil || tr.root == nil </span><span class="cov1" title="1">{
+                return nil, false
+        }</span>
+
+        <span class="cov1" title="1">return tr.root.maximum().value, true</span>
+}
+
+// Size returns the number of elements in the tree.
+func (tr *tree) Size() int <span class="cov2" title="8">{
+        if tr == nil || tr.root == nil </span><span class="cov1" title="1">{
+                return 0
+        }</span>
+
+        <span class="cov2" title="7">return tr.size</span>
+}
+
+// ForEach iterates over all keys in the tree and calls the callback function.
+func (tr *tree) ForEach(callback Callback, opts ...int) <span class="cov2" title="33">{
+        options := traverseOptions(opts...)
+        tr.forEachRecursively(tr.root, traverseFilter(options, callback), options.hasReverse())
+}</span>
+
+// ForEachPrefix iterates over all keys with the given prefix.
+func (tr *tree) ForEachPrefix(key Key, callback Callback, opts ...int) <span class="cov2" title="20">{
+        options := mergeOptions(opts...)
+        tr.forEachPrefix(key, callback, options)
+}</span>
+
+// Iterator returns a new tree iterator.
+func (tr *tree) Iterator(opts ...int) Iterator <span class="cov2" title="24">{
+        return newTreeIterator(tr, traverseOptions(opts...))
+}</span>
+
+// String returns tree in the human readable format, see DumpNode for examples.
+func (tr *tree) String() string <span class="cov0" title="0">{
+        return DumpNode(tr.root)
+}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package art
+
+// deleteRecursively removes a node associated with the key from the tree.
+func (tr *tree) deleteRecursively(nrp **nodeRef, key Key, keyOffset int) (Value, treeOpResult) <span class="cov10" title="1877128">{
+        if tr == nil || *nrp == nil || len(key) == 0 </span><span class="cov1" title="1">{
+                return nil, treeOpNoChange
+        }</span>
+
+        <span class="cov9" title="1877127">nr := *nrp
+        if nr.isLeaf() </span><span class="cov2" title="15">{
+                return tr.handleLeafDeletion(nrp, key)
+        }</span>
+
+        <span class="cov9" title="1877112">return tr.handleInternalNodeDeletion(nr, key, keyOffset)</span>
+}
+
+// handleLeafDeletion removes a leaf node associated with the key from the tree.
+func (tr *tree) handleLeafDeletion(nrp **nodeRef, key Key) (Value, treeOpResult) <span class="cov2" title="15">{
+        if leaf := (*nrp).leaf(); leaf.match(key) </span><span class="cov2" title="15">{
+                replaceRef(nrp, nil)
+
+                return leaf.value, treeOpDeleted
+        }</span>
+
+        <span class="cov0" title="0">return nil, treeOpNoChange</span>
+}
+
+// handleInternalNodeDeletion removes a node associated with the key from the node.
+func (tr *tree) handleInternalNodeDeletion(nr *nodeRef, key Key, keyOffset int) (Value, treeOpResult) <span class="cov9" title="1877112">{
+        n := nr.node()
+
+        if n.prefixLen &gt; 0 </span><span class="cov8" title="162031">{
+                if mismatchIdx := nr.match(key, keyOffset); mismatchIdx != minInt(int(n.prefixLen), maxPrefixLen) </span><span class="cov1" title="1">{
+                        return nil, treeOpNoChange
+                }</span>
+
+                <span class="cov8" title="162030">keyOffset += int(n.prefixLen)</span>
+        }
+
+        <span class="cov9" title="1877111">next := nr.findChildByKey(key, keyOffset)
+        if *next == nil </span><span class="cov1" title="1">{
+                return nil, treeOpNoChange
+        }</span>
+
+        <span class="cov9" title="1877110">if (*next).isLeaf() </span><span class="cov8" title="341541">{
+                return tr.handleDeletionInChild(nr, *next, key, keyOffset)
+        }</span>
+
+        <span class="cov9" title="1535569">return tr.deleteRecursively(next, key, keyOffset+1)</span>
+}
+
+// handleDeletionInChild removes a leaf node from the child node.
+func (tr *tree) handleDeletionInChild(curNR, nextNR *nodeRef, key Key, keyOffset int) (Value, treeOpResult) <span class="cov8" title="341541">{
+        leaf := (*nextNR).leaf()
+        if !leaf.match(key) </span><span class="cov1" title="1">{
+                return nil, treeOpNoChange
+        }</span>
+
+        <span class="cov8" title="341540">curNR.deleteChild(key.charAt(keyOffset))
+
+        return leaf.value, treeOpDeleted</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package art
+
+import (
+        "bytes"
+        "fmt"
+        "strings"
+)
+
+const (
+        printValuesAsChar = 1 &lt;&lt; iota
+        printValuesAsDecimal
+        printValuesAsHex
+
+        printValueDefault = printValuesAsChar
+)
+
+// refFormatter is a function that formats an artNodeRef.
+type refFormatter func(*dumpNodeRef) string
+
+// RefFullFormatter returns the full address of the node, including the ID and the pointer.
+func RefFullFormatter(a *dumpNodeRef) string <span class="cov0" title="0">{
+        if a.ptr == nil </span><span class="cov0" title="0">{
+                return "-"
+        }</span>
+
+        <span class="cov0" title="0">return fmt.Sprintf("#%d/%p", a.id, a.ptr)</span>
+}
+
+// RefShortFormatter returns only the ID of the node.
+func RefShortFormatter(a *dumpNodeRef) string <span class="cov7" title="389">{
+        if a.ptr == nil </span><span class="cov7" title="362">{
+                return "-"
+        }</span>
+
+        <span class="cov4" title="27">return fmt.Sprintf("#%d", a.id)</span>
+}
+
+// RefAddrFormatter returns only the pointer address of the node (legacy).
+func RefAddrFormatter(a *dumpNodeRef) string <span class="cov0" title="0">{
+        if a.ptr == nil </span><span class="cov0" title="0">{
+                return "-"
+        }</span>
+
+        <span class="cov0" title="0">return fmt.Sprintf("%p", a.ptr)</span>
+}
+
+// dumpNodeRef represents the address of a nodeRef in the tree,
+// composed of a unique, sequential ID and a pointer to the node.
+// The ID remains consistent for trees built with the same keys
+// while the pointer may change with each build.
+// This structure helps identify and compare nodes across different tree instances.
+// It is also helpful for debugging and testing.
+//
+// For example: if you inserted the same keys in two different trees (or rerun the same test),
+// you can compare the nodes of the two trees by their IDs.
+// The IDs will be the same for the same keys, but the pointers will be different.
+type dumpNodeRef struct {
+        id  int          // unique ID
+        ptr *nodeRef     // pointer to the node
+        fmt refFormatter // function to format the address
+}
+
+// String returns the string representation of the address.
+func (a dumpNodeRef) String() string <span class="cov7" title="389">{
+        if a.fmt == nil </span><span class="cov0" title="0">{
+                return RefFullFormatter(&amp;a)
+        }</span>
+
+        <span class="cov7" title="389">return a.fmt(&amp;a)</span>
+}
+
+// NodeRegistry maintains a mapping between nodeRef pointers and their unique IDs.
+type nodeRegistry struct {
+        ptrToID   map[*nodeRef]int // Maps a node pointer to its unique ID
+        addresses []dumpNodeRef    // List of node references
+        formatter refFormatter     // Function to format node references
+}
+
+// register adds a nodeRef to the registry and returns its reference.
+func (nr *nodeRegistry) register(node *nodeRef) dumpNodeRef <span class="cov7" title="389">{
+        // Check if the node is already registered.
+        if id, exists := nr.ptrToID[node]; exists </span><span class="cov7" title="365">{
+                return nr.addresses[id]
+        }</span>
+
+        // Create a new reference for the node.
+        <span class="cov4" title="24">id := len(nr.addresses)
+        ref := dumpNodeRef{
+                id:  id,
+                ptr: node,
+                fmt: nr.formatter,
+        }
+
+        // Register the node and its reference.
+        nr.ptrToID[node] = id
+        nr.addresses = append(nr.addresses, ref)
+
+        return ref</span>
+}
+
+// depthStorage stores information about the depth of the tree.
+type depthStorage struct {
+        childNum      int
+        childrenTotal int
+}
+
+// treeStringer is a helper struct for generating a human-readable representation of the tree.
+type treeStringer struct {
+        storage      []depthStorage // Storage for depth information
+        buf          *bytes.Buffer  // Buffer for building the string representation
+        nodeRegistry *nodeRegistry  // Registry for node references
+}
+
+// String returns the string representation of the tree.
+func (ts *treeStringer) String() string <span class="cov3" title="7">{
+        s := ts.buf.String()
+        // trim trailing whitespace and newlines.
+        s = strings.TrimRight(s, "\n")
+        s = strings.TrimRight(s, " ")
+
+        return s
+}</span>
+
+// regNode registers a nodeRef and returns its reference.
+func (ts *treeStringer) regNode(node *nodeRef) dumpNodeRef <span class="cov4" title="25">{
+        addr := ts.nodeRegistry.register(node)
+
+        return addr
+}</span>
+
+// regNodes registers a slice of artNodes and returns their references.
+func (ts *treeStringer) regNodes(nodes []*nodeRef) []dumpNodeRef <span class="cov3" title="8">{
+        if nodes == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov3" title="8">addrs := make([]dumpNodeRef, 0, len(nodes))
+        for _, n := range nodes </span><span class="cov7" title="364">{
+                addrs = append(addrs, ts.nodeRegistry.register(n))
+        }</span>
+
+        <span class="cov3" title="8">return addrs</span>
+}
+
+// generatePads generates padding strings for the tree representation.
+func (ts *treeStringer) generatePads(depth int, childNum int, childrenTotal int) (pad0, pad string) <span class="cov7" title="379">{
+        ts.storage[depth] = depthStorage{childNum, childrenTotal}
+
+        for d := 0; d &lt;= depth; d++ </span><span class="cov8" title="768">{
+                if d &lt; depth </span><span class="cov7" title="389">{
+                        if ts.storage[d].childNum+1 &lt; ts.storage[d].childrenTotal </span><span class="cov4" title="17">{
+                                pad0 += "│   "
+                        }</span> else<span class="cov7" title="372"> {
+                                pad0 += "    "
+                        }</span>
+                } else<span class="cov7" title="379"> {
+                        if childrenTotal == 0 </span><span class="cov3" title="7">{
+                                pad0 += "─"
+                        }</span> else<span class="cov7" title="372"> if ts.storage[d].childNum+1 &lt; ts.storage[d].childrenTotal </span><span class="cov7" title="364">{
+                                pad0 += "├"
+                        }</span> else<span class="cov3" title="8"> {
+                                pad0 += "└"
+                        }</span>
+                        <span class="cov7" title="379">pad0 += "──"</span>
+                }
+
+        }
+        <span class="cov7" title="379">pad0 += " "
+
+        for d := 0; d &lt;= depth; d++ </span><span class="cov8" title="768">{
+                if childNum+1 &lt; childrenTotal &amp;&amp; childrenTotal &gt; 0 </span><span class="cov8" title="744">{
+                        if ts.storage[d].childNum+1 &lt; ts.storage[d].childrenTotal </span><span class="cov7" title="380">{
+                                pad += "│   "
+                        }</span> else<span class="cov7" title="364"> {
+                                pad += "    "
+                        }</span>
+                } else<span class="cov4" title="24"> if d &lt; depth &amp;&amp; ts.storage[d].childNum+1 &lt; ts.storage[d].childrenTotal </span><span class="cov1" title="1">{
+                        pad += "│   "
+                }</span> else<span class="cov4" title="23"> {
+                        pad += "    "
+                }</span>
+
+        }
+
+        <span class="cov7" title="379">return</span>
+}
+
+// append adds a string representation of a value to the buffer.
+// opts is a list of options for formatting the value.
+// If no options are provided, the default is to print the value as a character.
+// The available options are:
+// - printValuesAsChar: print values as characters
+// - printValuesAsDecimal: print values as decimal numbers
+// - printValuesAsHex: print values as hexadecimal numbers
+func (ts *treeStringer) append(v interface{}, opts ...int) *treeStringer <span class="cov10" title="2459">{
+        options := 0
+        for _, opt := range opts </span><span class="cov0" title="0">{
+                options |= opt
+        }</span>
+
+        <span class="cov10" title="2459">if options == 0 </span><span class="cov10" title="2459">{
+                options = printValueDefault
+        }</span>
+
+        <span class="cov10" title="2459">switch v := v.(type) </span>{
+
+        case string:<span class="cov9" title="2431">
+                ts.buf.WriteString(v)</span>
+
+        case []byte:<span class="cov4" title="18">
+                ts.append("[")
+                for i, b := range v </span><span class="cov6" title="122">{
+                        if (options &amp; printValuesAsChar) != 0 </span><span class="cov6" title="122">{
+                                if b &gt; 0 </span><span class="cov5" title="41">{
+                                        ts.append(fmt.Sprintf("%c", b))
+                                }</span> else<span class="cov6" title="81"> {
+                                        ts.append("·")
+                                }</span>
+
+                        } else<span class="cov0" title="0"> if (options &amp; printValuesAsDecimal) != 0 </span><span class="cov0" title="0">{
+                                ts.append(fmt.Sprintf("%d", b))
+                        }</span>
+                        <span class="cov6" title="122">if (options&amp;printValuesAsDecimal) != 0 &amp;&amp; i+1 &lt; len(v) </span><span class="cov0" title="0">{
+                                ts.append(" ")
+                        }</span>
+                }
+                <span class="cov4" title="18">ts.append("]")</span>
+
+        case Key:<span class="cov3" title="9">
+                ts.append([]byte(v))</span>
+
+        default:<span class="cov1" title="1">
+                ts.append("[")
+                ts.append(fmt.Sprintf("%#v", v))
+                ts.append("]")</span>
+        }
+
+        <span class="cov10" title="2459">return ts</span>
+}
+
+// appendKey adds a string representation of a nodeRef's key to the buffer.
+// see append for the list of available options.
+func (ts *treeStringer) appendKey(keys []byte, present []byte, opts ...int) *treeStringer <span class="cov4" title="14">{
+        options := 0
+        for _, opt := range opts </span><span class="cov4" title="14">{
+                options |= opt
+        }</span>
+
+        <span class="cov4" title="14">if options == 0 </span><span class="cov0" title="0">{
+                options = printValueDefault
+        }</span>
+
+        <span class="cov4" title="14">ts.append("[")
+        for i, b := range keys </span><span class="cov8" title="632">{
+                if (options &amp; printValuesAsChar) != 0 </span><span class="cov7" title="316">{
+                        if present[i] != 0 </span><span class="cov3" title="9">{
+                                ts.append(fmt.Sprintf("%c", b))
+                        }</span> else<span class="cov7" title="307"> {
+                                ts.append("·")
+                        }</span>
+
+                } else<span class="cov7" title="316"> if (options &amp; printValuesAsDecimal) != 0 </span><span class="cov7" title="316">{
+                        if present[i] != 0 </span><span class="cov3" title="9">{
+                                ts.append(fmt.Sprintf("%2d", b))
+                        }</span> else<span class="cov7" title="307"> {
+                                ts.append("·")
+                        }</span>
+                } else<span class="cov0" title="0"> if (options &amp; printValuesAsHex) != 0 </span><span class="cov0" title="0">{
+                        if present[i] != 0 </span><span class="cov0" title="0">{
+                                ts.append(fmt.Sprintf("%2x", b))
+                        }</span> else<span class="cov0" title="0"> {
+                                ts.append("·")
+                        }</span>
+                }
+                <span class="cov8" title="632">if (options&amp;(printValuesAsDecimal|printValuesAsHex)) != 0 &amp;&amp; i+1 &lt; len(keys) </span><span class="cov7" title="309">{
+                        ts.append(" ")
+                }</span>
+        }
+        <span class="cov4" title="14">ts.append("]")
+
+        return ts</span>
+}
+
+// children generates a string representation of the children of a nodeRef.
+func (ts *treeStringer) children(children []*nodeRef, _ /*numChildred*/ uint16, keyOffset int, zeroChild *nodeRef) <span class="cov3" title="8">{
+        for i, child := range children </span><span class="cov7" title="364">{
+                ts.baseNode(child, keyOffset, i, len(children)+1)
+        }</span>
+
+        <span class="cov3" title="8">ts.baseNode(zeroChild, keyOffset, len(children)+1, len(children)+1)</span>
+}
+
+// node generates a string representation of a nodeRef.
+func (ts *treeStringer) node(pad string, prefixLen uint16, prefix []byte, keys []byte, present []byte, children []*nodeRef, numChildren uint16, keyOffset int, zeroChild *nodeRef) <span class="cov3" title="8">{
+        if prefix != nil </span><span class="cov3" title="8">{
+                ts.append(pad).
+                        append(fmt.Sprintf("prefix(%x): ", prefixLen)).
+                        append(prefix).
+                        append(" ").
+                        append(fmt.Sprintf("%v", prefix)).
+                        append("\n")
+        }</span>
+
+        <span class="cov3" title="8">if keys != nil </span><span class="cov3" title="7">{
+                ts.append(pad).
+                        append("keys: ").
+                        appendKey(keys, present, printValuesAsChar).
+                        append(" ").
+                        appendKey(keys, present, printValuesAsDecimal).
+                        append("\n")
+        }</span>
+
+        <span class="cov3" title="8">ts.append(pad).
+                append(fmt.Sprintf("children(%v): %+v &lt;%v&gt;\n",
+                        numChildren,
+                        ts.regNodes(children),
+                        ts.regNode(zeroChild)))
+
+        ts.children(children, numChildren, keyOffset+1, zeroChild)</span>
+}
+
+func (ts *treeStringer) baseNode(an *nodeRef, depth int, childNum int, childrenTotal int) <span class="cov7" title="379">{
+        padHeader, pad := ts.generatePads(depth, childNum, childrenTotal)
+        if an == nil </span><span class="cov7" title="362">{
+                ts.append(padHeader).
+                        append("nil").
+                        append("\n")
+                return
+        }</span>
+
+        <span class="cov4" title="17">ts.append(padHeader).
+                append(fmt.Sprintf("%v (%v)\n",
+                        an.kind,
+                        ts.regNode(an)))
+
+        switch an.kind </span>{
+        case Node4:<span class="cov2" title="3">
+                nn := an.node4()
+
+                ts.node(pad,
+                        nn.prefixLen,
+                        nn.prefix[:],
+                        nn.keys[:],
+                        nn.present[:],
+                        nn.children[:node4Max],
+                        nn.childrenLen,
+                        depth,
+                        nn.children[node4Max])</span>
+
+        case Node16:<span class="cov2" title="3">
+                nn := an.node16()
+
+                var present []byte
+                for i := 0; i &lt; len(nn.keys); i++ </span><span class="cov5" title="48">{
+                        var b byte
+                        if nn.hasChild(i) </span><span class="cov2" title="5">{
+                                b = 1
+                        }</span>
+                        <span class="cov5" title="48">present = append(present, b)</span>
+                }
+
+                <span class="cov2" title="3">ts.node(pad,
+                        nn.prefixLen,
+                        nn.prefix[:],
+                        nn.keys[:],
+                        present,
+                        nn.children[:node16Max],
+                        nn.childrenLen,
+                        depth,
+                        nn.children[node16Max])</span>
+
+        case Node48:<span class="cov1" title="1">
+                nn := an.node48()
+
+                var present []byte
+                for i := 0; i &lt; len(nn.keys); i++ </span><span class="cov7" title="256">{
+                        var b byte
+                        if nn.hasChild(i) </span><span class="cov1" title="1">{
+                                b = 1
+                        }</span>
+                        <span class="cov7" title="256">present = append(present, b)</span>
+                }
+
+                <span class="cov1" title="1">ts.node(pad,
+                        nn.prefixLen,
+                        nn.prefix[:],
+                        nn.keys[:],
+                        present,
+                        nn.children[:node48Max],
+                        nn.childrenLen,
+                        depth,
+                        nn.children[node48Max])</span>
+
+        case Node256:<span class="cov1" title="1">
+                nn := an.node256()
+
+                ts.node(pad,
+                        nn.prefixLen,
+                        nn.prefix[:],
+                        nil,
+                        nil,
+                        nn.children[:node256Max],
+                        nn.childrenLen,
+                        depth,
+                        nn.children[node256Max])</span>
+
+        case Leaf:<span class="cov3" title="9">
+                n := an.leaf()
+
+                ts.append(pad).
+                        append(fmt.Sprintf("key(%d): ", len(n.key))).
+                        append(n.key).
+                        append(" ").
+                        append(fmt.Sprintf("%v", n.key)).
+                        append("\n")
+
+                if s, ok := n.value.(string); ok </span><span class="cov2" title="4">{
+                        ts.append(pad).
+                                append(fmt.Sprintf("val: %v\n",
+                                        s))
+                }</span> else<span class="cov2" title="5"> if b, ok := n.value.([]byte); ok </span><span class="cov1" title="1">{
+                        ts.append(pad).
+                                append(fmt.Sprintf("val: %v\n",
+                                        string(b)))
+                }</span> else<span class="cov2" title="4"> {
+                        ts.append(pad).
+                                append(fmt.Sprintf("val: %v\n",
+                                        n.value))
+                }</span>
+
+        }
+
+        <span class="cov4" title="17">ts.append(pad).
+                append("\n")</span>
+}
+
+func (ts *treeStringer) startFromNode(an *nodeRef) <span class="cov3" title="7">{
+        ts.baseNode(an, 0, 0, 0)
+}</span>
+
+/*
+DumpNode returns Tree in the human readable format:
+
+--8&lt;-- // main.go
+
+        package main
+
+        import (
+                "fmt"
+                art "github.com/plar/go-adaptive-radix-tree"
+        )
+
+        func main() {
+                tree := art.New()
+                terms := []string{"A", "a", "aa"}
+                for _, term := range terms {
+                        tree.Insert(art.Key(term), term)
+                }
+                fmt.Println(tree)
+        }
+
+--8&lt;--
+
+        $ go run main.go
+
+        ─── Node4 (0xc00011c2d0)
+                prefix(0): [··········] [0 0 0 0 0 0 0 0 0 0]
+                keys: [Aa··] [65 97 · ·]
+                children(2): [0xc00011c2a0 0xc00011c300 - -] &lt;-&gt;
+                ├── Leaf (0xc00011c2a0)
+                │   key(1): [A] [65]
+                │   val: A
+                │
+                ├── Node4 (0xc00011c300)
+                │   prefix(0): [··········] [0 0 0 0 0 0 0 0 0 0]
+                │   keys: [a···] [97 · · ·]
+                │   children(1): [0xc00011c2f0 - - -] &lt;0xc00011c2c0&gt;
+                │   ├── Leaf (0xc00011c2f0)
+                │   │   key(2): [aa] [97 97]
+                │   │   val: aa
+                │   │
+                │   ├── nil
+                │   ├── nil
+                │   ├── nil
+                │   └── Leaf (0xc00011c2c0)
+                │       key(1): [a] [97]
+                │       val: a
+                │
+                │
+                ├── nil
+                ├── nil
+                └── nil
+*/
+func DumpNode(root *nodeRef) string <span class="cov0" title="0">{
+        opts := createTreeStringerOptions(WithRefFormatter(RefAddrFormatter))
+        trs := newTreeStringer(opts)
+        trs.startFromNode(root)
+        return trs.String()
+}</span>
+
+// treeStringerOptions contains options for DumpTree function.
+type treeStringerOptions struct {
+        storageSize int
+        formatter   refFormatter
+}
+
+// treeStringerOption is a function that sets an option for DumpTree.
+type treeStringerOption func(opts *treeStringerOptions)
+
+// WithStorageSize sets the size of the storage for depth information.
+func WithStorageSize(size int) treeStringerOption <span class="cov0" title="0">{
+        return func(opts *treeStringerOptions) </span><span class="cov0" title="0">{
+                opts.storageSize = size
+        }</span>
+}
+
+// WithRefFormatter sets the formatter for node references.
+func WithRefFormatter(formatter refFormatter) treeStringerOption <span class="cov0" title="0">{
+        return func(opts *treeStringerOptions) </span><span class="cov0" title="0">{
+                opts.formatter = formatter
+        }</span>
+}
+
+// TreeStringer returns the string representation of the tree.
+// The tree must be of type *art.tree.
+func TreeStringer(t Tree, opts ...treeStringerOption) string <span class="cov3" title="7">{
+        tr, ok := t.(*tree)
+        if !ok </span><span class="cov0" title="0">{
+                return "expected *art.tree"
+        }</span>
+
+        <span class="cov3" title="7">trs := newTreeStringer(createTreeStringerOptions(opts...))
+        trs.startFromNode(tr.root)
+        return trs.String()</span>
+}
+
+func createTreeStringerOptions(opts ...treeStringerOption) treeStringerOptions <span class="cov3" title="9">{
+        defOpts := treeStringerOptions{
+                storageSize: 4096,
+                formatter:   RefShortFormatter,
+        }
+
+        for _, opt := range opts </span><span class="cov0" title="0">{
+                opt(&amp;defOpts)
+        }</span>
+
+        <span class="cov3" title="9">return defOpts</span>
+}
+
+func newTreeStringer(opts treeStringerOptions) *treeStringer <span class="cov3" title="9">{
+        return &amp;treeStringer{
+                storage: make([]depthStorage, opts.storageSize),
+                buf:     bytes.NewBufferString(""),
+                nodeRegistry: &amp;nodeRegistry{
+                        ptrToID:   make(map[*nodeRef]int),
+                        formatter: opts.formatter,
+                },
+        }
+}</span>
+
+func defaultTreeStringer() *treeStringer <span class="cov1" title="2">{
+        return newTreeStringer(createTreeStringerOptions())
+}</span>
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package art
+
+// insertRecursively inserts a new key-value pair into the tree.
+// nrp means Node Reference Pointer.
+func (tr *tree) insertRecursively(nrp **nodeRef, key Key, value Value, keyOffset int) (Value, treeOpResult) <span class="cov10" title="12779603">{
+        nr := *nrp
+        if nr == nil </span><span class="cov3" title="70">{
+                return tr.insertNewLeaf(nrp, key, value)
+        }</span>
+
+        <span class="cov9" title="12779533">if nr.isLeaf() </span><span class="cov8" title="867398">{
+                return tr.handleLeafInsertion(nrp, key, value, keyOffset)
+        }</span>
+
+        <span class="cov9" title="11912135">return tr.handleNodeInsertion(nrp, key, value, keyOffset)</span>
+}
+
+func (tr *tree) insertNewLeaf(nrp **nodeRef, key Key, value Value) (Value, treeOpResult) <span class="cov3" title="70">{
+        replaceRef(nrp, factory.newLeaf(key, value))
+
+        return nil, treeOpInserted
+}</span>
+
+func (tr *tree) handleLeafInsertion(nrp **nodeRef, key Key, value Value, keyOffset int) (Value, treeOpResult) <span class="cov8" title="867398">{
+        nr := *nrp
+
+        if leaf := nr.leaf(); leaf.match(key) </span><span class="cov1" title="3">{
+                oldValue := leaf.value
+                leaf.value = value
+
+                return oldValue, treeOpUpdated
+        }</span>
+
+        // Insert a new leaf by splitting
+        // the old leaf to a node4 and adding the new leaf
+        <span class="cov8" title="867395">return tr.splitLeaf(nrp, key, value, keyOffset)</span>
+}
+
+func (tr *tree) splitLeaf(nrpCurLeaf **nodeRef, key Key, value Value, keyOffset int) (Value, treeOpResult) <span class="cov8" title="867395">{
+        nrCurLeaf := *nrpCurLeaf
+        curLeaf := nrCurLeaf.leaf()
+
+        keysLCP := findLongestCommonPrefix(curLeaf.key, key, keyOffset)
+
+        // Create a new node4 with the longest common prefix
+        // between the old leaf and the new leaf key.
+        nr4 := factory.newNode4()
+        nr4.setPrefix(key[keyOffset:], keysLCP)
+        keyOffset += keysLCP
+
+        // branch by the first differing character
+        // add the old leaf and the new leaf as children
+        // to a newly created node4.
+        nr4.addChild(curLeaf.key.charAt(keyOffset), nrCurLeaf)           // old leaf
+        nr4.addChild(key.charAt(keyOffset), factory.newLeaf(key, value)) // new leaf
+
+        // replace the old leaf with the new node4
+        replaceRef(nrpCurLeaf, nr4)
+
+        return nil, treeOpInserted
+}</span>
+
+func (tr *tree) handleNodeInsertion(nrp **nodeRef, key Key, value Value, keyOffset int) (Value, treeOpResult) <span class="cov9" title="11912135">{
+        nr := *nrp
+
+        n := nr.node()
+        if n.prefixLen &gt; 0 </span><span class="cov8" title="1032291">{
+                prefixMismatchIdx := nr.matchDeep(key, keyOffset)
+                if prefixMismatchIdx &lt; int(n.prefixLen) </span><span class="cov7" title="240932">{
+                        return tr.splitNode(nrp, key, value, keyOffset, prefixMismatchIdx)
+                }</span>
+
+                <span class="cov8" title="791359">keyOffset += int(n.prefixLen)</span>
+        }
+
+        <span class="cov9" title="11671203">return tr.continueInsertion(nrp, key, value, keyOffset)</span>
+}
+
+func (tr *tree) splitNode(nrp **nodeRef, key Key, value Value, keyOffset int, mismatchIdx int) (Value, treeOpResult) <span class="cov7" title="240932">{
+        nr := *nrp
+        n := nr.node()
+
+        nr4 := factory.newNode4()
+        nr4.setPrefix(n.prefix[:], mismatchIdx)
+
+        tr.reassignPrefix(nr4, nr, key, value, keyOffset, mismatchIdx)
+
+        replaceRef(nrp, nr4)
+
+        return nil, treeOpInserted
+}</span>
+
+func (tr *tree) reassignPrefix(newNRP *nodeRef, curNRP *nodeRef, key Key, value Value, keyOffset int, mismatchIdx int) <span class="cov7" title="240932">{
+        curNode := curNRP.node()
+        curNode.prefixLen -= uint16(mismatchIdx + 1) //#nosec:G115
+
+        idx := keyOffset + mismatchIdx
+
+        // Adjust prefix and add children
+        leaf := curNRP.minimum()
+        newNRP.addChild(leaf.key.charAt(idx), curNRP)
+
+        for i := 0; i &lt; minInt(int(curNode.prefixLen), maxPrefixLen); i++ </span><span class="cov7" title="172377">{
+                curNode.prefix[i] = leaf.key[keyOffset+mismatchIdx+i+1]
+        }</span>
+
+        // Insert the new leaf
+        <span class="cov7" title="240932">newNRP.addChild(key.charAt(idx), factory.newLeaf(key, value))</span>
+}
+
+func (tr *tree) continueInsertion(nrp **nodeRef, key Key, value Value, keyOffset int) (Value, treeOpResult) <span class="cov9" title="11671203">{
+        nr := *nrp
+
+        nextNRP := nr.findChildByKey(key, keyOffset)
+        if *nextNRP != nil </span><span class="cov9" title="10586122">{
+                // Found a partial match, continue inserting
+                return tr.insertRecursively(nextNRP, key, value, keyOffset+1)
+        }</span>
+
+        // No child found, create a new leaf node
+        <span class="cov8" title="1085081">nr.addChild(key.charAt(keyOffset), factory.newLeaf(key, value))
+
+        return nil, treeOpInserted</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package art
+
+import "errors"
+
+// state represents the iteration state during tree traversal.
+type state struct {
+        items []*iteratorContext
+}
+
+// push adds a new iterator context to the state.
+func (s *state) push(ctx *iteratorContext) <span class="cov9" title="2521171">{
+        s.items = append(s.items, ctx)
+}</span>
+
+// current returns the current iterator context and a flag indicating if there is any.
+func (s *state) current() (*iteratorContext, bool) <span class="cov9" title="5042331">{
+        if len(s.items) == 0 </span><span class="cov2" title="19">{
+                return nil, false
+        }</span>
+
+        <span class="cov9" title="5042312">return s.items[len(s.items)-1], true</span>
+}
+
+// discard removes the last iterator context from the state.
+func (s *state) discard() <span class="cov9" title="2521165">{
+        if len(s.items) == 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov9" title="2521165">s.items = s.items[:len(s.items)-1]</span>
+}
+
+// iteratorContext represents the context of the tree iterator for one node.
+type iteratorContext struct {
+        nextChildFn traverseFunc
+        children    []*nodeRef
+}
+
+// newIteratorContext creates a new iterator context for the given node.
+func newIteratorContext(nr *nodeRef, reverse bool) *iteratorContext <span class="cov9" title="2521171">{
+        return &amp;iteratorContext{
+                nextChildFn: newTraverseFunc(nr, reverse),
+                children:    toNode(nr).allChildren(),
+        }
+}</span>
+
+// next returns the next node reference and a flag indicating if there are more nodes.
+func (ic *iteratorContext) next() (*nodeRef, bool) <span class="cov9" title="5042312">{
+        for </span><span class="cov10" title="7793845">{
+                idx, ok := ic.nextChildFn()
+                if !ok </span><span class="cov9" title="2521165">{
+                        break</span>
+                }
+
+                <span class="cov9" title="5272680">if child := ic.children[idx]; child != nil </span><span class="cov9" title="2521147">{
+                        return child, true
+                }</span>
+        }
+
+        <span class="cov9" title="2521165">return nil, false</span>
+}
+
+// iterator is a struct for tree traversal iteration.
+type iterator struct {
+        version  int      // tree version at the time of iterator creation
+        tree     *tree    // tree to iterate
+        state    *state   // iteration state
+        nextNode *nodeRef // next node to iterate
+        reverse  bool     // indicates if the iteration is in reverse order
+}
+
+// assert that iterator implements the Iterator interface.
+var _ Iterator = (*iterator)(nil)
+
+// newTreeIterator creates a new tree iterator.
+func newTreeIterator(tr *tree, opts traverseOpts) Iterator <span class="cov2" title="24">{
+        state := &amp;state{}
+        state.push(newIteratorContext(tr.root, opts.hasReverse()))
+
+        it := &amp;iterator{
+                version:  tr.version,
+                tree:     tr,
+                nextNode: tr.root,
+                state:    state,
+                reverse:  opts.hasReverse(),
+        }
+
+        if opts&amp;TraverseAll == TraverseAll </span><span class="cov2" title="15">{
+                return it
+        }</span>
+
+        <span class="cov2" title="9">bit := &amp;bufferedIterator{
+                opts: opts,
+                it:   it,
+        }
+
+        // peek the first node or leaf
+        bit.peek()
+
+        return bit</span>
+}
+
+// hasConcurrentModification checks if the tree has been modified concurrently.
+func (it *iterator) hasConcurrentModification() bool <span class="cov9" title="2521169">{
+        return it.version != it.tree.version
+}</span>
+
+// HasNext returns true if there are more nodes to iterate.
+func (it *iterator) HasNext() bool <span class="cov9" title="3241641">{
+        return it.nextNode != nil
+}</span>
+
+// Next returns the next node and an error if any.
+// It returns ErrNoMoreNodes if there are no more nodes to iterate.
+// It returns ErrConcurrentModification if the tree has been modified concurrently.
+func (it *iterator) Next() (Node, error) <span class="cov9" title="2521180">{
+        if !it.HasNext() </span><span class="cov2" title="11">{
+                return nil, ErrNoMoreNodes
+        }</span>
+
+        <span class="cov9" title="2521169">if it.hasConcurrentModification() </span><span class="cov1" title="3">{
+                return nil, ErrConcurrentModification
+        }</span>
+
+        <span class="cov9" title="2521166">current := it.nextNode
+        it.next()
+
+        return current, nil</span>
+}
+
+// next moves the iterator to the next node.
+func (it *iterator) next() <span class="cov9" title="2521166">{
+        for </span><span class="cov9" title="5042331">{
+                ctx, ok := it.state.current()
+                if !ok </span><span class="cov2" title="19">{
+                        it.nextNode = nil // no more nodes to iterate
+
+                        return
+                }</span>
+
+                <span class="cov9" title="5042312">nextNode, hasMore := ctx.next()
+                if hasMore </span><span class="cov9" title="2521147">{
+                        it.nextNode = nextNode
+                        it.state.push(newIteratorContext(nextNode, it.reverse))
+
+                        return
+                }</span>
+
+                <span class="cov9" title="2521165">it.state.discard()</span> // discard the current context as exhausted
+        }
+}
+
+// BufferedIterator implements HasNext and Next methods for buffered iteration.
+// It allows to iterate over leaf or non-leaf nodes only.
+type bufferedIterator struct {
+        opts     traverseOpts
+        it       Iterator
+        nextNode Node
+        nextErr  error
+}
+
+// HasNext returns true if there are more nodes to iterate.
+func (bit *bufferedIterator) HasNext() bool <span class="cov9" title="2135629">{
+        return bit.nextNode != nil
+}</span>
+
+// Next returns the next node or leaf node and an error if any.
+// ErrNoMoreNodes is returned if there are no more nodes to iterate.
+// ErrConcurrentModification is returned if the tree has been modified concurrently.
+func (bit *bufferedIterator) Next() (Node, error) <span class="cov8" title="1067810">{
+        current := bit.nextNode
+
+        if !bit.HasNext() </span><span class="cov1" title="3">{
+                return nil, bit.nextErr
+        }</span>
+
+        <span class="cov8" title="1067807">bit.peek()
+
+        // ErrConcurrentModification should be returned immediately.
+        // ErrNoMoreNodes will be return on the next call.
+        if errors.Is(bit.nextErr, ErrConcurrentModification) </span><span class="cov1" title="1">{
+                return nil, bit.nextErr
+        }</span>
+
+        <span class="cov8" title="1067806">return current, nil</span>
+}
+
+// hasLeafIterator checks if the iterator is for leaf nodes.
+func (bit *bufferedIterator) hasLeafIterator() bool <span class="cov9" title="1800720">{
+        return bit.opts&amp;TraverseLeaf == TraverseLeaf
+}</span>
+
+// hasNodeIterator checks if the iterator is for non-leaf nodes.
+func (bit *bufferedIterator) hasNodeIterator() bool <span class="cov8" title="857170">{
+        return bit.opts&amp;TraverseNode == TraverseNode
+}</span>
+
+// peek looks for the next node or leaf node to iterate.
+func (bit *bufferedIterator) peek() <span class="cov8" title="1067816">{
+        for </span><span class="cov9" title="1800729">{
+                bit.nextNode, bit.nextErr = bit.it.Next()
+                if bit.nextErr != nil </span><span class="cov2" title="9">{
+                        return
+                }</span>
+
+                <span class="cov9" title="1800720">if bit.matchesFilter() </span><span class="cov8" title="1067807">{
+                        return
+                }</span>
+        }
+}
+
+// matchesFilter checks if the next node matches the iterator filter.
+func (bit *bufferedIterator) matchesFilter() bool <span class="cov9" title="1800720">{
+        // check if the iterator is looking for leaf nodes
+        if bit.hasLeafIterator() &amp;&amp; bit.nextNode.Kind() == Leaf </span><span class="cov8" title="943550">{
+                return true
+        }</span>
+
+        // check if the iterator is looking for non-leaf nodes
+        <span class="cov8" title="857170">if bit.hasNodeIterator() &amp;&amp; bit.nextNode.Kind() != Leaf </span><span class="cov7" title="124257">{
+                return true
+        }</span>
+
+        <span class="cov8" title="732913">return false</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package art
+
+// traverseAction is an action to be taken during tree traversal.
+type traverseAction int
+
+const (
+        traverseStop     traverseAction = iota // traverseStop stops the tree traversal.
+        traverseContinue                       // traverseContinue continues the tree traversal.
+)
+
+// traverseFunc defines the function for tree traversal.
+// It returns the index of the next child node to traverse.
+// The second return value indicates whether there are more child nodes to traverse.
+type traverseFunc func() (int, bool)
+
+// noopTraverseFunc is a no-op function for tree traversal.
+func noopTraverseFunc() (int, bool) <span class="cov9" title="2595347">{
+        return 0, false
+}</span>
+
+// traverseOpts defines the options for tree traversal.
+type traverseOpts int
+
+func (opts traverseOpts) hasLeaf() bool <span class="cov9" title="1441026">{
+        return opts&amp;TraverseLeaf == TraverseLeaf
+}</span>
+
+func (opts traverseOpts) hasNode() bool <span class="cov8" title="497091">{
+        return opts&amp;TraverseNode == TraverseNode
+}</span>
+
+func (opts traverseOpts) hasAll() bool <span class="cov2" title="33">{
+        return opts&amp;TraverseAll == TraverseAll
+}</span>
+
+func (opts traverseOpts) hasReverse() bool <span class="cov3" title="81">{
+        return opts&amp;TraverseReverse == TraverseReverse
+}</span>
+
+// traverseContext is a context for traversing nodes with 4, 16, or 256 children.
+type traverseContext struct {
+        numChildren   int
+        zeroChildDone bool
+        curChildIdx   int
+}
+
+// ascTraversal traverses the children in ascending order.
+func (ctx *traverseContext) ascTraversal() (int, bool) <span class="cov10" title="6949709">{
+        if !ctx.zeroChildDone </span><span class="cov8" title="990897">{
+                ctx.zeroChildDone = true
+
+                return ctx.numChildren, true
+        }</span>
+
+        <span class="cov9" title="5958812">idx := ctx.curChildIdx
+        ctx.curChildIdx++
+
+        return idx, idx &lt; ctx.numChildren</span>
+}
+
+// descTraversal traverses the children in descending order.
+func (ctx *traverseContext) descTraversal() (int, bool) <span class="cov9" title="2605980">{
+        if ctx.curChildIdx &gt;= 0 </span><span class="cov9" title="1862856">{
+                idx := ctx.curChildIdx
+                ctx.curChildIdx--
+
+                return idx, true
+        }</span>
+
+        <span class="cov8" title="743124">if !ctx.zeroChildDone </span><span class="cov8" title="371562">{
+                ctx.zeroChildDone = true
+
+                return ctx.numChildren, true
+        }</span>
+
+        <span class="cov8" title="371562">return 0, false</span>
+}
+
+// newTraverseGenericFunc creates a new traverseFunc for nodes with 4, 16, or 256 children.
+// The reverse parameter indicates whether to traverse the children in reverse order.
+func newTraverseGenericFunc(numChildren int, reverse bool) traverseFunc <span class="cov9" title="1362461">{
+        ctx := &amp;traverseContext{
+                numChildren:   numChildren,
+                zeroChildDone: false,
+                curChildIdx:   ternary(reverse, numChildren-1, 0),
+        }
+
+        return ternary(reverse, ctx.descTraversal, ctx.ascTraversal)
+}</span>
+
+// traverse48Context is a context for traversing nodes with 48 children.
+type traverse48Context struct {
+        curKeyIdx     int
+        curKeyCh      byte
+        zeroChildDone bool
+        n48           *node48
+}
+
+// ascTraversal traverses the children in ascending order.
+func (ctx *traverse48Context) ascTraversal() (int, bool) <span class="cov7" title="70823">{
+        if !ctx.zeroChildDone </span><span class="cov5" title="3227">{
+                ctx.zeroChildDone = true
+
+                return node48Max, true
+        }</span>
+
+        <span class="cov7" title="67596">for ; ctx.curKeyIdx &lt; node256Max; ctx.curKeyIdx++ </span><span class="cov8" title="826112">{
+                if ctx.n48.hasChild(ctx.curKeyIdx) </span><span class="cov7" title="64369">{
+                        ctx.curKeyCh = ctx.n48.keys[ctx.curKeyIdx]
+                        ctx.curKeyIdx++
+
+                        return int(ctx.curKeyCh), true
+                }</span>
+        }
+
+        <span class="cov5" title="3227">return 0, false</span>
+}
+
+// descTraversal traverses the children in descending order.
+func (ctx *traverse48Context) descTraversal() (int, bool) <span class="cov6" title="26564">{
+        for ; ctx.curKeyIdx &gt;= 0; ctx.curKeyIdx-- </span><span class="cov8" title="310016">{
+                if ctx.n48.hasChild(ctx.curKeyIdx) </span><span class="cov6" title="24142">{
+                        ctx.curKeyCh = ctx.n48.keys[ctx.curKeyIdx]
+                        ctx.curKeyIdx--
+
+                        return int(ctx.curKeyCh), true
+                }</span>
+        }
+
+        <span class="cov5" title="2422">if !ctx.zeroChildDone </span><span class="cov5" title="1211">{
+                ctx.zeroChildDone = true
+
+                return node48Max, true
+        }</span>
+
+        <span class="cov5" title="1211">return 0, false</span>
+}
+
+// newTraverse48Func creates a new traverseFunc for nodes with 48 children.
+// The reverse parameter indicates whether to traverse the children in reverse order.
+func newTraverse48Func(n48 *node48, reverse bool) traverseFunc <span class="cov5" title="4438">{
+        ctx := &amp;traverse48Context{
+                curKeyIdx: ternary(reverse, node256Max-1, 0),
+                n48:       n48,
+        }
+
+        return ternary(reverse, ctx.descTraversal, ctx.ascTraversal)
+}</span>
+
+func newTraverseFunc(n *nodeRef, reverse bool) traverseFunc <span class="cov9" title="3962249">{
+        if n == nil </span><span class="cov1" title="2">{
+                return noopTraverseFunc
+        }</span>
+
+        <span class="cov9" title="3962247">switch n.kind </span>{ //nolint:exhaustive
+        case Node4:<span class="cov9" title="1247679">
+                return newTraverseGenericFunc(node4Max, reverse)</span>
+        case Node16:<span class="cov7" title="114767">
+                return newTraverseGenericFunc(node16Max, reverse)</span>
+        case Node48:<span class="cov5" title="4438">
+                return newTraverse48Func(n.node48(), reverse)</span>
+        case Node256:<span class="cov2" title="15">
+                return newTraverseGenericFunc(node256Max, reverse)</span>
+        default:<span class="cov9" title="2595348">
+                return noopTraverseFunc</span>
+        }
+}
+
+func mergeOptions(options ...int) int <span class="cov3" title="77">{
+        opts := 0
+        for _, opt := range options </span><span class="cov3" title="55">{
+                opts |= opt
+        }</span>
+
+        <span class="cov3" title="77">return opts</span>
+}
+
+func traverseOptions(options ...int) traverseOpts <span class="cov3" title="57">{
+        opts := mergeOptions(options...)
+
+        typeOpts := opts &amp; TraverseAll
+        if typeOpts == 0 </span><span class="cov2" title="30">{
+                typeOpts = TraverseLeaf // By default filter only leafs
+        }</span>
+
+        <span class="cov3" title="57">orderOpts := opts &amp; TraverseReverse
+
+        return traverseOpts(typeOpts | orderOpts)</span>
+}
+
+func traverseFilter(opts traverseOpts, callback Callback) Callback <span class="cov2" title="33">{
+        if opts.hasAll() </span><span class="cov1" title="3">{
+                return callback
+        }</span>
+
+        <span class="cov2" title="30">return func(node Node) bool </span><span class="cov9" title="1441026">{
+                if opts.hasLeaf() &amp;&amp; node.Kind() == Leaf </span><span class="cov8" title="943935">{
+                        return callback(node)
+                }</span>
+
+                <span class="cov8" title="497091">if opts.hasNode() &amp;&amp; node.Kind() != Leaf </span><span class="cov1" title="1">{
+                        return callback(node)
+                }</span>
+
+                <span class="cov8" title="497090">return true</span>
+        }
+}
+
+func (tr *tree) forEachRecursively(current *nodeRef, callback Callback, reverse bool) traverseAction <span class="cov9" title="1441085">{
+        if current == nil </span><span class="cov1" title="2">{
+                return traverseContinue
+        }</span>
+
+        <span class="cov9" title="1441083">if !callback(current) </span><span class="cov1" title="5">{
+                return traverseStop
+        }</span>
+
+        <span class="cov9" title="1441078">nextFn := newTraverseFunc(current, reverse)
+        children := toNode(current).allChildren()
+
+        return tr.traverseChildren(nextFn, children, callback, reverse)</span>
+}
+
+func (tr *tree) traverseChildren(nextFn traverseFunc, children []*nodeRef, cb Callback, reverse bool) traverseAction <span class="cov9" title="1441078">{
+        for </span><span class="cov9" title="4454578">{
+                idx, hasMore := nextFn()
+                if !hasMore </span><span class="cov9" title="1441069">{
+                        break</span>
+                }
+
+                <span class="cov9" title="3013509">if child := children[idx]; child != nil </span><span class="cov9" title="1441052">{
+                        if tr.forEachRecursively(child, cb, reverse) == traverseStop </span><span class="cov2" title="9">{
+                                return traverseStop
+                        }</span>
+                }
+        }
+
+        <span class="cov9" title="1441069">return traverseContinue</span>
+}
+
+func (tr *tree) forEachPrefix(key Key, callback Callback, opts int) traverseAction <span class="cov2" title="20">{
+        opts &amp;= (TraverseLeaf | TraverseReverse) // keep only leaf and reverse options
+
+        tr.ForEach(func(n Node) bool </span><span class="cov8" title="471844">{
+                current, ok := n.(*nodeRef)
+                if !ok </span><span class="cov0" title="0">{
+                        return false
+                }</span>
+
+                <span class="cov8" title="471844">if leaf := current.leaf(); leaf.prefixMatch(key) </span><span class="cov3" title="51">{
+                        return callback(current)
+                }</span>
+
+                <span class="cov8" title="471793">return true</span>
+        }, opts)
+
+        <span class="cov2" title="20">return traverseContinue</span>
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package art
+
+func minInt(a, b int) int <span class="cov8" title="6459395">{
+        if a &lt; b </span><span class="cov8" title="5950577">{
+                return a
+        }</span>
+
+        <span class="cov7" title="508818">return b</span>
+}
+
+// copy the node from src to dst.
+func copyNode(dst *node, src *node) <span class="cov6" title="122447">{
+        if dst == nil || src == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov6" title="122447">dst.prefixLen = src.prefixLen
+        dst.prefix = src.prefix</span>
+}
+
+// find the child node index by key.
+func findIndex(keys []byte, ch byte) int <span class="cov9" title="13342607">{
+        for i, key := range keys </span><span class="cov10" title="71033043">{
+                if key == ch </span><span class="cov9" title="12268261">{
+                        return i
+                }</span>
+        }
+
+        <span class="cov7" title="1074346">return indexNotFound</span>
+}
+
+// findLongestCommonPrefix returns the longest common prefix of key1 and key2.
+func findLongestCommonPrefix(key1 Key, key2 Key, keyOffset int) int <span class="cov7" title="867398">{
+        limit := minInt(len(key1), len(key2))
+
+        idx := keyOffset
+        for ; idx &lt; limit; idx++ </span><span class="cov8" title="1422305">{
+                if key1[idx] != key2[idx] </span><span class="cov7" title="536270">{
+                        break</span>
+                }
+        }
+
+        <span class="cov7" title="867398">return idx - keyOffset</span>
+}
+
+// nodeMinimum returns the minimum leaf node.
+func nodeMinimum(children []*nodeRef) *leaf <span class="cov7" title="291159">{
+        numChildren := len(children)
+        if numChildren == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        // zero byte key
+        <span class="cov7" title="291159">if children[numChildren-1] != nil </span><span class="cov6" title="115471">{
+                return children[numChildren-1].minimum()
+        }</span>
+
+        <span class="cov7" title="175688">for i := 0; i &lt; numChildren-1; i++ </span><span class="cov7" title="175754">{
+                if children[i] != nil </span><span class="cov7" title="175688">{
+                        return children[i].minimum()
+                }</span>
+        }
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+// nodeMaximum returns the maximum leaf node.
+func nodeMaximum(children []*nodeRef) *leaf <span class="cov2" title="13">{
+        for i := len(children) - 1; i &gt;= 0; i-- </span><span class="cov3" title="146">{
+                if children[i] != nil </span><span class="cov2" title="13">{
+                        return children[i].maximum()
+                }</span>
+        }
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+// ternary is a generic ternary operator.
+func ternary[T any](condition bool, ifTrue T, ifFalse T) T <span class="cov8" title="2733798">{
+        if condition </span><span class="cov7" title="745546">{
+                return ifTrue
+        }</span>
+
+        <span class="cov8" title="1988252">return ifFalse</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
